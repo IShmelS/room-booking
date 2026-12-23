@@ -39,6 +39,7 @@ The task permits UI and icon libraries. No decision selects one.
 | A network failure can occur after the server saved the booking. The app does not handle this. | A second submit can get a 409 from the user's own booking. The list refresh (D44) can show this booking. | The case is very rare (D36). |
 | The title length counts UTF-16 units, not visible characters. | One emoji counts as 2 characters or more. | D71 |
 | D72 | A booking without a title shows as "Без названия". This replaces the display text of D69 and D70; the title is still not in the data. | User | User | 2026-12-23 17:08 |
+| D73 | The dev/QA panel is sticky at the bottom of the window and looks clearly like a developer tool, not like a part of the app. A designer subagent reviews the interface with the frontend-design skill. | User | User | 2026-12-23 17:11 |
 | Invisible characters count as title characters. | A booking can have a title that looks empty. | D71 |
 | The mock does not check the format of dates and times in the storage. | A row that a person changed by hand can have a corrupt time and stays in the data. | D71 |
 

@@ -11,5 +11,5 @@
   .view { grid-area: 1 / 1; min-width: 0; }
 }
 
-.toast { position: fixed; left: 16px; right: 16px; bottom: 20px; width: fit-content; margin: 0 auto; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 4px; overflow-wrap: anywhere; z-index: 9; }
+.toast { position: fixed; left: 16px; right: 16px; bottom: calc(20px + var(--dev-bar, 0px)); width: fit-content; margin: 0 auto; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 4px; overflow-wrap: anywhere; z-index: 9; }
 .toast:empty { display: none; }
