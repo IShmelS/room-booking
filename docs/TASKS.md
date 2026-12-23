@@ -55,6 +55,13 @@ Files: `src/App.tsx`, `src/components/` for the header and the day scale.
 - Past, ongoing, free and future times look different, and not only by color.
 - Loading, empty and error states work. "Повторить" repeats the request.
 - The view works at 375 px and with the keyboard.
+- Changes to the approved design:
+  - A booking that the user can edit shows the mark "Изменить". The start hint also says that a click on a booking edits it. While the form is open, the mark does not show.
+  - Each free 30-minute row shows its start time.
+  - The buttons for the previous and the next day are 44 px wide.
+  - The page heading is "Бронирование переговорных".
+  - Headings use the system font stack. No font is downloaded.
+  - The page has a tab icon and a meta description.
 
 ## T5 Booking form
 
@@ -65,6 +72,9 @@ Files: `src/components/` for the form and the delete dialog, `src/App.tsx`.
 - After 409, 422, 404, 500 and a network failure, the form stays open with all input and shows a clear Russian text. After 404, 409 and a network failure the list also refreshes.
 - While the form is open, the header and the other bookings are locked.
 - A second click during a submit sends no second request.
+- Changes to the approved design:
+  - An end time that overlaps another booking has the mark "(пересекается)". The mark "(занято)" is only for a start time. The selected option has no mark, because the closed field is too narrow; the field error explains it.
+  - The hint about the locked header is under the form heading.
 - Delete needs a confirmation. After a failed delete the booking stays and the dialog shows the error.
 
 ## T6 Dev/QA panel
@@ -83,6 +93,7 @@ Files: the form component, a new file for the draft storage.
 - The first network failure creates the draft. Each later change of a value rewrites it.
 - After a reload the form opens with the draft and the note "Черновик восстановлен".
 - A successful save, "Закрыть" or a successful delete removes the draft.
+- The network error text and the note about the restored draft say that "Закрыть" deletes the draft.
 
 ## T8 E2E
 

@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Макет: бронирование переговорных, шкала дня</title>
+<title>Бронирование переговорных</title>
+<meta name="description" content="Расписание переговорных по дням: посмотрите свободное время, забронируйте комнату, измените или удалите бронь.">
 <style>
 :root {
   --ground: #eef3f5; --surface: #fff; --ink: #15303a; --muted: #48606a; --line: #c3d0d5; --edge: #6f8790; --locked: #e3eaed;
   --petrol: #0b5c73; --petrol-tint: #d5e8ee; --saffron: #f2b632; --saffron-tint: #fff1c9;
   --red: #a3262a; --red-tint: #fbe6e5;
   --hatch: repeating-linear-gradient(135deg, #e6ecee 0 6px, #dbe3e6 6px 8px);
-  --sign: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --sign: "Segoe UI", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.45 "Segoe UI", system-ui, sans-serif; }
@@ -38,7 +39,8 @@ button, input, select { font: inherit; color: inherit; }
 input, select { width: 100%; min-height: 44px; padding: 0 10px; background: var(--surface); border: 1px solid var(--edge); border-radius: 4px; }
 [aria-invalid=true] { border: 2px solid var(--red); }
 .daynav { display: flex; gap: 6px; }
-.daynav input { width: 150px; }
+.daynav input { width: 140px; }
+.daynav [data-d] { width: 44px; padding: 0; }
 .btn { min-height: 44px; padding: 0 16px; border: 1px solid var(--edge); border-radius: 4px; background: var(--surface); cursor: pointer; }
 .btn:hover { border-color: var(--ink); }
 .btn.main { background: var(--petrol); border-color: var(--petrol); color: #fff; font-weight: 600; }
@@ -81,7 +83,8 @@ input, select { width: 100%; min-height: 44px; padding: 0 10px; background: var(
 .hour { grid-column: 1; transform: translateY(-9px); font-family: var(--sign); color: var(--muted); }
 .slot, .gone, .bk { grid-column: 2; }
 .slot { border: 0; border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; text-align: left; padding: 0 12px; display: flex; justify-content: space-between; align-items: center; }
-.slot b { font-weight: 400; font-size: 20px; }
+.slot b { font-weight: 400; }
+.edit { margin-left: auto; font-size: 14px; color: var(--petrol); text-decoration: underline; }
 .slot:hover { background: #e3f0f4; color: var(--ink); }
 .slot[aria-disabled=true] { cursor: not-allowed; }
 .slot:focus-visible, .bk:focus-visible { outline-offset: -3px; }
@@ -217,13 +220,13 @@ function segments() { // bookings, free runs and past runs, in order
 /* Form */
 const ERRORS = { // own text for each API code (D38)
   VALIDATION: ['Бронь не сохранена', 'Сервер не принял данные. Проверьте название, дату и время.'],
-  READ_ONLY: ['Бронь уже началась', 'Изменить или удалить её нельзя.'],
-  NOT_FOUND: ['Этой брони больше нет', 'Её удалили, пока вы меняли данные. Введённое осталось в форме.'],
+  READ_ONLY: ['Бронь уже началась', 'Изменить или удалить её нельзя. Нажмите «Закрыть».'],
+  NOT_FOUND: ['Этой брони больше нет', 'Её удалили, пока вы меняли данные. Данные остались в форме. Чтобы забронировать заново, закройте форму и создайте новую бронь.'],
   INTERNAL: ['Бронь не сохранена', 'На сервере произошла ошибка. Данные остались в форме, отправьте их ещё раз.'],
-  NETWORK: ['Нет связи с сервером, бронь не сохранена', 'Черновик сохранён. Проверьте соединение и отправьте ещё раз.'],
+  NETWORK: ['Нет связи с сервером, бронь не сохранена', 'Черновик сохранён. Проверьте соединение и отправьте ещё раз. Кнопка «Закрыть» удалит черновик.'],
 };
 function banner(f) {
-  if (f.restored) return '<div class="note" role="status"><strong>Черновик восстановлен</strong>Бронь ещё не сохранена. Проверьте данные и отправьте их.</div>';
+  if (f.restored) return '<div class="note" role="status"><strong>Черновик восстановлен</strong>Данные ещё не сохранены. Проверьте их и отправьте. Кнопка «Закрыть» удалит черновик.</div>';
   if (!f.err) return '';
   let [head, text] = ERRORS[f.err] ?? [];
   if (f.err === 'CONFLICT') {
@@ -237,8 +240,8 @@ function timeOptions(f, which) {
   const start = which === 'start', v = f[which];
   const ts = start ? steps(OPEN, CLOSE - 30) : steps(f.start + 30, Math.min(f.start + 120, CLOSE));
   return ts.map(t => {
-    const why = start && slotPast(f.date, t) ? 'прошло' : (start ? clash(f, t, t + 30) : clash(f, f.start, t)) ? 'занято' : '';
-    return `<option value="${t}" ${t === v ? 'selected' : ''} ${why ? 'disabled' : ''}>${hm(t)}${why ? ` (${why})` : ''}</option>`;
+    const why = start && slotPast(f.date, t) ? 'прошло' : (start ? clash(f, t, t + 30) : clash(f, f.start, t)) ? (start ? 'занято' : 'пересекается') : '';
+    return `<option value="${t}" ${t === v ? 'selected' : ''} ${why ? 'disabled' : ''}>${hm(t)}${why && t !== v ? ` (${why})` : ''}</option>`;
   }).join('');
 }
 function form() {
@@ -248,6 +251,7 @@ function form() {
   const sel = (k, label) => `<div class="field"><label for="f-${k}">${label}</label><select id="f-${k}" data-k="f-${k}" ${off} ${badTime}>${timeOptions(f, k)}</select></div>`;
   return `<form class="form" novalidate aria-labelledby="form-h">
     <h3 id="form-h">${f.id ? 'Изменить бронь' : 'Новая бронь'}</h3>
+    <p class="hint">Чтобы перейти к другому офису или другой брони, закройте форму.</p>
     <div>${banner(f)}</div>
     <div class="field"><label for="f-title">Название</label><input id="f-title" data-k="f-title" value="${esc(f.title)}" required autocomplete="off" ${off} ${bad(f.titleErr, 'e-title')}><p class="err" id="e-title">${f.titleErr ?? ''}</p></div>
     <div class="field"><label for="f-room">Комната</label><select id="f-room" data-k="f-room" aria-describedby="f-office" ${off}>${OFFICES[S.office].rooms.map(r => `<option ${r === f.room ? 'selected' : ''}>${r}</option>`).join('')}</select><p class="hint" id="f-office">Офис «${OFFICES[S.office].name}»</p></div>
@@ -256,7 +260,6 @@ function form() {
     <div class="acts"><button class="btn main" data-k="f-save" ${aria}>${f.busy ? 'Сохраняем…' : f.id ? 'Сохранить' : 'Забронировать'}</button>
       <button type="button" class="btn" data-act="close" data-k="f-close" ${aria}>Закрыть</button>
       ${f.id ? `<button type="button" class="btn danger" data-act="ask" data-id="${f.id}" data-k="f-del" ${aria}>Удалить</button>` : ''}</div>
-    <p class="hint">Чтобы перейти к другому офису или другой брони, закройте форму.</p>
   </form>`;
 }
 
@@ -266,14 +269,14 @@ function scale() {
   if (S.list === 'error') return '<div class="fail" role="alert"><strong>Не удалось загрузить брони</strong>Проверьте соединение и попробуйте ещё раз.<br><button class="btn" data-act="reload" data-k="reload">Повторить</button></div>';
   const f = S.form, { date } = view(), at = (s, e) => `grid-row:${(s - OPEN) / 30 + 1}/${(e - OPEN) / 30 + 1}`;
   const nowOn = date === TODAY && NOW >= OPEN && NOW < CLOSE, row = NOW - NOW % 30;
-  const note = date < TODAY ? 'Эта дата прошла. Брони можно только смотреть.' : list().length ? '' : 'Броней пока нет. Выберите свободное время, чтобы забронировать.';
+  const note = date < TODAY ? 'Эта дата прошла. Брони можно только смотреть.' : list().length ? '' : 'Броней пока нет.';
   return `${note ? `<p class="note">${note}</p>` : ''}<div class="scale ${f ? 'picking' : ''}">
     ${steps(OPEN, CLOSE).filter(t => t % 60 === 0 && !(nowOn && Math.abs(t - NOW) < 20)).map(t => `<span class="hour" aria-hidden="true" style="${at(t, t + 30)}">${hm(t)}</span>`).join('')}
     ${segments().map(({ kind, s, e, b }) => {
       if (kind === 'gone') return `<div class="gone" style="${at(s, e)}">Прошло</div>`;
-      if (kind === 'free') return steps(s, e - 30).map(t => `<button class="slot" style="${at(t, t + 30)}" data-act="slot" data-t="${t}" data-k="s-${t}" ${f?.busy ? 'aria-disabled="true"' : ''} aria-label="${f ? 'Выбрать начало' : 'Забронировать с'} ${hm(t)}"><span>${t === s ? `Свободно, ${dur(e - s)}` : ''}</span><b aria-hidden="true">+</b></button>`).join('');
+      if (kind === 'free') return steps(s, e - 30).map(t => `<button class="slot" style="${at(t, t + 30)}" data-act="slot" data-t="${t}" data-k="s-${t}" ${f?.busy ? 'aria-disabled="true"' : ''} aria-label="${f ? 'Выбрать начало' : 'Забронировать с'} ${hm(t)}"><span>${t === s ? `Свободно, ${dur(e - s)}` : ''}</span><b aria-hidden="true">${hm(t)} +</b></button>`).join('');
       const el = readOnly(b) || f ? 'div' : 'button';
-      const tag = isLive(b) ? '<span class="tag">Идёт сейчас</span>' : readOnly(b) ? '<span class="tag done">Завершена</span>' : '';
+      const tag = isLive(b) ? '<span class="tag">Идёт сейчас</span>' : readOnly(b) ? '<span class="tag done">Завершена</span>' : f ? '' : '<span class="edit">Изменить</span>';
       return `<${el} class="bk ${isLive(b) ? 'live' : readOnly(b) ? 'past' : ''} ${e - s === 30 ? 'short' : ''} ${f?.id === b.id ? 'sel' : ''}" style="${at(s, e)}" ${el === 'button' ? `data-act="edit" data-id="${b.id}" data-k="b-${b.id}" aria-label="Изменить: ${esc(b.title)}, ${span(s, e)}"` : ''}><span class="time">${span(s, e)}</span><span class="name">${esc(b.title)}</span>${tag}</${el}>`;
     }).join('')}
     ${f ? `<div class="pick ${f.timeErr || f.err === 'CONFLICT' ? 'bad' : ''}" style="${at(f.start, f.end)}"><span>Ваш выбор</span></div>` : ''}
@@ -281,12 +284,12 @@ function scale() {
 }
 function idle() {
   if (S.date < TODAY) return '<p>Выберите сегодня или дату позже, чтобы забронировать.</p>';
-  const free = segments().find(x => x.kind === 'free');
-  return free ? `<div class="form"><p>Нажмите свободное время на шкале или начните с ближайшего: ${hm(free.s)}.</p><button class="btn main" data-act="slot" data-t="${free.s}" data-k="new">Забронировать</button></div>`
-    : '<p>Свободного времени в этот день нет. Выберите другую дату или комнату.</p>';
+  const free = segments().find(x => x.kind === 'free'), edit = list().some(b => !readOnly(b)) ? ' Чтобы изменить бронь, нажмите на неё.' : '';
+  return free ? `<div class="form"><p>Нажмите свободное время на шкале или начните с ближайшего: ${hm(free.s)}.${edit}</p><button class="btn main" data-act="slot" data-t="${free.s}" data-k="new">Забронировать</button></div>`
+    : `<p>Свободного времени в этот день нет. Выберите другую дату или комнату.${edit}</p>`;
 }
 function app() {
-  const head = `<div class="top"><h1 tabindex="-1" data-k="h1">Переговорные</h1>${S.offices === 'ok' ? `<p class="clock">Время офиса ${hm(NOW)}, UTC+4</p>` : ''}</div>`;
+  const head = `<div class="top"><h1 tabindex="-1" data-k="h1">Бронирование переговорных</h1>${S.offices === 'ok' ? `<p class="clock">Время офиса ${hm(NOW)}, UTC+4</p>` : ''}</div>`;
   if (S.offices === 'loading') return `${head}<div aria-busy="true"><p role="status">Загружаем офисы…</p><div class="skel" aria-hidden="true"><i></i><i></i></div></div>`;
   if (S.offices === 'error') return `${head}<div class="fail" role="alert"><strong>Не удалось загрузить офисы</strong>Без них нельзя показать расписание. Проверьте соединение и попробуйте ещё раз.<br><button class="btn" data-act="reoffice" data-k="reoffice">Повторить</button></div>`;
   const f = S.form, v = view(), off = f ? 'disabled' : '';
@@ -322,7 +325,7 @@ function render(focus) {
 function dialog(focus) {
   const d = S.del, b = data.find(x => x.id === d.id), aria = d.busy ? 'aria-disabled="true"' : '';
   $('#del').innerHTML = `<h2 id="del-h">Удалить бронь?</h2><p>«${esc(b.title)}», ${dayName(b.date)}, ${span(b.start, b.end)}. Вернуть её будет нельзя.</p>
-    ${d.err ? `<div class="fail" role="alert" tabindex="-1" data-k="del-err"><strong>Не удалось удалить бронь</strong>${d.err === 'NETWORK' ? 'Нет связи с сервером.' : 'На сервере произошла ошибка.'} Бронь осталась в расписании, попробуйте ещё раз.</div>` : ''}
+    ${d.err ? `<div class="fail" role="alert" tabindex="-1" data-k="del-err"><strong>Не удалось удалить бронь</strong>${d.err === 'READ_ONLY' ? 'Бронь уже началась, удалить её нельзя. Нажмите «Оставить».' : `${d.err === 'NETWORK' ? 'Нет связи с сервером.' : 'На сервере произошла ошибка.'} Бронь осталась в расписании, попробуйте ещё раз.`}</div>` : ''}
     <div class="acts"><button class="btn" data-act="keep" data-k="keep" ${aria}>Оставить</button><button class="btn danger" data-act="drop" data-k="drop" ${aria}>${d.busy ? 'Удаляем…' : 'Удалить'}</button></div>`;
   if (!$('#del').open) $('#del').showModal();
   $(`#del [data-k="${focus}"]`).focus();
@@ -344,7 +347,7 @@ function check(f) { // sets the field errors, returns the first bad field
   f.titleErr = n < 2 ? 'Введите название: от 2 до 100 символов.' : n > 100 ? `Название длиннее 100 символов, сейчас ${n}. Сократите его.` : null;
   f.dateErr = f.date < TODAY ? 'Эта дата прошла. Выберите сегодня или позже.' : null;
   const c = clash(f);
-  f.timeErr = f.dateErr ? null : slotPast(f.date, f.start) ? 'Это время уже прошло. Выберите другое.' : c ? `Пересекается с бронью «${c.title}», ${span(c.start, c.end)}.` : null;
+  f.timeErr = f.dateErr ? null : slotPast(f.date, f.start) ? 'Это время уже прошло. Выберите другое.' : c ? `Пересекается с бронью «${c.title}», ${span(c.start, c.end)}. Выберите другое время.` : null;
   return f.titleErr ? 'f-title' : f.dateErr ? 'f-date' : f.timeErr ? 'f-start' : null;
 }
 function save() {

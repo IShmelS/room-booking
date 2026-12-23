@@ -113,3 +113,5 @@ D22 to D49 answer the questions Q1 to Q28.
 | D64 | A data reset also closes an open form, removes the draft, clears the set "now" and the scenario, and shows the first screen and a toast. | Architect subagent | Architect subagent, under D51 | 2026-12-23 16:21 |
 | D65 | A successful delete, including a 404, shows a toast. | Architect subagent | Architect subagent, under D51 | 2026-12-23 16:21 |
 | D66 | The task list in `docs/TASKS.md` and the added dependencies (`@hookform/resolvers`, the usual Vite and ESLint plugins for React and TypeScript) are approved. | Claude | User | 2026-12-23 16:22 |
+| D67 | Nine changes to the approved design after a second design review. They are in T4, T5 and T7 of `docs/TASKS.md`. `docs/mockups/final.html` contains them. | Claude | User | 2026-12-23 16:30 |
+| D68 | The UI texts are those of `docs/mockups/final.html`, after a review by an analyst subagent (Sonnet) with the humanizer skill. | User | User | 2026-12-23 16:31 |
