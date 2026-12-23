@@ -22,3 +22,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - name: The default build has no dev/QA panel
+        run: |
+          test -d dist
+          ! grep -rF -e 'Панель разработчика' -e 'Сбросить данные' dist
