@@ -81,6 +81,14 @@ All requirements: [SPEC.md](docs/SPEC.md).
 
 Reasons: [DECISIONS.md](docs/DECISIONS.md), section "Known limitation" and decisions D36, D71, D74 and D77.
 
+## Differences from the task
+
+| Difference | Reason |
+|---|---|
+| 2 offices with 3 rooms, not one room | The User decided that the office settings come from the backend, and that 2 offices are enough for a start (D11). |
+| `roomId` in a booking | With 3 rooms, the server must know the room. Bookings overlap only in the same room (D24, D32). |
+| `GET /api/offices` | The UI gets the rooms, the time zone and the working hours from the API and does not contain them (D24). |
+
 ## Priorities
 
 1. First: the booking rules with tests, and the mock API.
@@ -101,11 +109,42 @@ Plan by task: [TASKS.md](docs/TASKS.md).
 
 The rules are in one place because the form and the mock server both use them. Thus they cannot differ: the form shows an error at once, and the server checks the same rules again.
 
-## Time and process
+## Time
 
-The limit was 4 hours: 2026-12-23 from 15:03 to 19:03 (UTC+4).
+All times are 2026-12-23, UTC+4. They come from the decision log, git and the session log. They include the time when the work waited for the User.
+
+| Stage | From | To | Duration |
+|---|---|---|---|
+| Specification: questions, mockups, spec, approval (D1 to D56) | 15:03 | 16:19 | 1 h 16 min |
+| Implementation: from the approved spec to the merge of the last task (T1 to T11) | 16:19 | 18:09 | 1 h 50 min |
+| Final check of `main` and of the demo | 18:09 | 18:10 | 1 min |
+| **Total** | **15:03** | **18:10** | **3 h 7 min** |
+
+- The reviews and the QA are a part of the implementation stage. For 49 minutes of it, at least one reviewer or QA subagent was at work, frequently in parallel with the developer.
+- The limit was 4 hours, until 19:03 (D1).
+- The table does not include the last documents (time, tokens, chat export), which started at 18:15.
+
+## Tokens and cost
+
+A script counted the `usage` data of each API response in the logs of the session: the main chat and its 27 subagents, until 18:18.
+
+| Model | Requests | Input | Output | Cache write, 5 min | Cache write, 1 h | Cache read | Cost |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Claude Opus 5.6 | 400 | 920 | 646,461 | 2,678,983 | 829,919 | 69,317,434 | $46.83 |
+| Claude Sonnet 5.6 | 173 | 390 | 248,569 | 1,726,128 | 0 | 22,334,583 | $9.04 |
+| Claude Fable 5.2 | 11 | 22 | 9,976 | 229,712 | 0 | 537,265 | $2.80 |
+| **Total** | 584 | 1,332 | 905,006 | 4,634,823 | 829,919 | 92,189,282 | $58.67 |
+
+- **The cost is a conversion to API prices, not a real bill.** The prices are from the [official price list](https://platform.claude.com/docs/en/about-claude/pricing) on 2026-12-23.
+- "Input" is only the input that is not from the cache. "Output" includes the reasoning of the model.
+- Prices for 1 million tokens (input / output / cache write 5 min / cache write 1 h / cache read): Opus 5.6 $4 / $20 / $5 / $8 / $0.20; Sonnet 5.6 $2 / $10 / $2.50 / $4 / $0.10; Fable 5.2 $8 / $40 / $10 / $16 / $0.20.
+- Not possible to count: the two automatic compressions of the chat context. The logs have no token data for them. The real use is thus somewhat higher.
+- Not counted: the requests after 18:18.
+
+## Process
 
 The work was done with Claude Code: an orchestrator and subagents (developer, lead, architect, two QA, designer).
-The user made the main decisions and approved each merge.
-The QA findings and the design findings went to the user, who selected what to fix.
-Decision log: [DECISIONS.md](docs/DECISIONS.md).
+The User made the main decisions, selected which QA and design findings to fix, and approved each merge.
+
+- Full chat, verbatim: [ai-chat.md](docs/ai-chat.md) (in Russian).
+- Decision log: [DECISIONS.md](docs/DECISIONS.md).
