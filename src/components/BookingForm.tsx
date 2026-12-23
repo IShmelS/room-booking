@@ -10,6 +10,7 @@ import button from './button.module.css'
 import { DatePicker } from './DatePicker'
 import { DeleteDialog } from './DeleteDialog'
 import fields from './field.module.css'
+import { Icon } from './Icon'
 import status from './Status.module.css'
 import type { useBookingForm } from './useBookingForm'
 
@@ -180,6 +181,7 @@ export function BookingForm({ booking, office, day, now, updatedAt }: Props) {
         </div>
         <div className={styles.actions}>
           <button ref={saveButton} className={button.main} aria-disabled={isSubmitting}>
+            <Icon name={original ? 'save' : 'book'} />
             {isSubmitting ? 'Сохраняем…' : original ? 'Сохранить' : 'Забронировать'}
           </button>
           <button
@@ -188,6 +190,7 @@ export function BookingForm({ booking, office, day, now, updatedAt }: Props) {
             aria-disabled={isSubmitting}
             onClick={() => !isSubmitting && booking.close()}
           >
+            <Icon name="close" />
             Закрыть
           </button>
           {original && (
@@ -201,6 +204,7 @@ export function BookingForm({ booking, office, day, now, updatedAt }: Props) {
                 setDeleting(true)
               }}
             >
+              <Icon name="delete" />
               Удалить
             </button>
           )}

@@ -3,6 +3,7 @@ import type { Booking, Office } from '../api/types'
 import { bookingState, type Now } from '../domain/time'
 import { bookingTitle } from '../domain/title'
 import styles from './DayScale.module.css'
+import { Icon } from './Icon'
 import { hhmm, minutes, type Segment } from './segments'
 import { useKeepFocus } from './useKeepFocus'
 
@@ -77,7 +78,10 @@ export function DayScale({ office, date, now, segments, selection, heading, onSl
                 onClick={() => onSlot(hhmm(t))}
               >
                 <span>{i === 0 && `Свободно, ${duration(end - start)}`}</span>
-                <b aria-hidden="true">{hhmm(t)} +</b>
+                <b aria-hidden="true">
+                  {hhmm(t)}
+                  <Icon name="plus" />
+                </b>
               </button>
             )
           })
@@ -114,7 +118,12 @@ export function DayScale({ office, date, now, segments, selection, heading, onSl
             <span className={styles.name}>{title}</span>
             {state === 'ongoing' && <span className={styles.tag}>Идёт сейчас</span>}
             {state === 'finished' && <span className={`${styles.tag} ${styles.done}`}>Завершена</span>}
-            {editable && <span className={styles.edit}>Изменить</span>}
+            {editable && (
+              <span className={styles.edit}>
+                <Icon name="edit" />
+                Изменить
+              </span>
+            )}
           </Row>
         )
       })}

@@ -1,10 +1,10 @@
 import type { Office } from '../api/types'
 import button from './button.module.css'
-import { Chevron } from './Chevron'
 import { DatePicker } from './DatePicker'
 import { addTo } from './dates'
 import fields from './field.module.css'
 import styles from './Header.module.css'
+import { Icon } from './Icon'
 
 type Props = {
   offices: Office[]
@@ -62,7 +62,7 @@ export function Header({ offices, office, roomId, date, today, locked, onOffice,
               disabled={locked}
               onClick={() => onDate(addTo(date, -1, 'day'))}
             >
-              <Chevron to="left" />
+              <Icon name="left" />
             </button>
             <DatePicker id="date" labelId="date-label" value={date} today={today} disabled={locked} onChange={onDate} />
             <button
@@ -72,7 +72,7 @@ export function Header({ offices, office, roomId, date, today, locked, onOffice,
               disabled={locked}
               onClick={() => onDate(addTo(date, 1, 'day'))}
             >
-              <Chevron to="right" />
+              <Icon name="right" />
             </button>
           </div>
           <button

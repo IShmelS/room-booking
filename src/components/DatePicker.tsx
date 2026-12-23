@@ -1,9 +1,9 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
 import button from './button.module.css'
-import { Chevron } from './Chevron'
 import styles from './DatePicker.module.css'
 import { addTo, dateText, dayAndMonth, fullDate, monthAndYear, weekday } from './dates'
+import { Icon } from './Icon'
 
 const WEEKDAYS = [
   ['пн', 'понедельник'],
@@ -93,9 +93,7 @@ export function DatePicker({ id, labelId, value, today, min = '', disabled, onCh
         disabled={disabled}
         popoverTarget={`${id}-calendar`}
       >
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-          <path d="M2.5 4h13v11.5h-13zM2.5 7.5h13M5.75 1.75V4M12.25 1.75V4" strokeLinejoin="round" />
-        </svg>
+        <Icon name="calendar" />
         {dateText(value, today)}
       </button>
       <div
@@ -119,7 +117,7 @@ export function DatePicker({ id, labelId, value, today, min = '', disabled, onCh
             aria-disabled={noPrevious}
             onClick={() => !noPrevious && setCursor(allowed(addTo(current, -1, 'month')))}
           >
-            <Chevron to="left" />
+            <Icon name="left" />
           </button>
           <div className={styles.month} id={`${id}-month`} aria-live="polite">
             {monthAndYear(current)}
@@ -130,7 +128,7 @@ export function DatePicker({ id, labelId, value, today, min = '', disabled, onCh
             aria-label="Следующий месяц"
             onClick={() => setCursor(addTo(current, 1, 'month'))}
           >
-            <Chevron to="right" />
+            <Icon name="right" />
           </button>
         </div>
         <table className={styles.grid} role="grid" aria-labelledby={`${id}-month`} onKeyDown={onGridKey}>

@@ -1,4 +1,4 @@
-.btn { min-height: var(--control); padding: 0 16px; border: 1px solid var(--edge); border-radius: 4px; background: var(--surface); font-size: var(--control-text); cursor: pointer; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--control); padding: 0 16px; border: 1px solid var(--edge); border-radius: 4px; background: var(--surface); font-size: var(--control-text); cursor: pointer; }
 .btn:hover { border-color: var(--ink); }
 .btn:disabled { background: var(--locked); border-color: var(--line); color: var(--muted); cursor: not-allowed; }
 .main { composes: btn; background: var(--petrol); border-color: var(--petrol); color: #fff; font-weight: 600; }
