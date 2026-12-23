@@ -10,7 +10,10 @@
 .group > button:only-of-type { border-radius: 4px; }
 .group > button:not(:first-of-type) { border-left-color: var(--line); }
 .group > button:not(:last-of-type) { border-right: 0; }
-.group > button:hover { background: var(--petrol-tint); }
+/* A touch screen keeps the hover after a tap. */
+@media (hover: hover) {
+  .group > button:hover { background: var(--petrol-tint); }
+}
 .group > button:disabled { background: var(--locked); border-color: var(--line); color: var(--muted); cursor: not-allowed; }
 
 /* The saffron bar is a border, so the selected room also shows in forced colours. */

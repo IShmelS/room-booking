@@ -8,9 +8,12 @@
 .calendar { --gap: 6px; position: fixed; inset: 0 0 var(--dev-bar, 0px); margin: auto; width: max-content; height: max-content; max-height: calc(100dvh - var(--dev-bar, 0px) - 2 * var(--gap)); overflow: auto; padding: 10px; background: var(--surface); color: var(--ink); border: 1px solid var(--edge); border-radius: 6px; box-shadow: 0 8px 24px rgb(21 48 58 / .22); }
 
 @supports (position-area: bottom) {
-  .calendar { position-area: bottom span-all; inset: auto; margin: var(--gap) 8px calc(var(--gap) + var(--dev-bar, 0px)); position-try-fallbacks: --above, --pinned; }
+  .calendar { position-area: bottom span-right; inset: auto; margin: var(--gap) 8px calc(var(--gap) + var(--dev-bar, 0px)) 0; position-try-fallbacks: --below-wide, --above, --above-wide, --pinned; }
 }
-@position-try --above { position-area: top span-all; margin: var(--gap) 8px; }
+/* "wide": a narrow screen has no room to the right of the left edge of the button. */
+@position-try --below-wide { position-area: bottom span-all; margin: var(--gap) 8px calc(var(--gap) + var(--dev-bar, 0px)); }
+@position-try --above { position-area: top span-right; margin: var(--gap) 8px var(--gap) 0; }
+@position-try --above-wide { position-area: top span-all; margin: var(--gap) 8px; }
 /* No room below and no room above: at the bottom of the screen, over the button. */
 @position-try --pinned { position-area: none; inset: auto 0 calc(var(--gap) + var(--dev-bar, 0px)); margin: 0 auto; }
 
@@ -28,8 +31,10 @@
 .date:hover { background: var(--petrol-tint); }
 .date:focus-visible { z-index: 1; }
 .outside { color: var(--muted); }
-.date:disabled { background: none; color: var(--edge); text-decoration: line-through; cursor: not-allowed; }
+/* The same hatch as the past time in the day scale. */
+.date:disabled { background: var(--hatch); border-radius: 0; color: var(--muted); cursor: not-allowed; }
 .date[aria-selected='true'] { background: var(--ink); color: #fff; font-weight: 600; }
 /* Saffron marks "today" here and on the "Сегодня" button. */
+.date[aria-current] { font-weight: 600; }
 .date[aria-current]::after { content: ''; position: absolute; left: 25%; right: 25%; bottom: 4px; border-bottom: 3px solid var(--saffron); }
 .today { width: 100%; margin-top: 4px; }
