@@ -182,6 +182,7 @@ The UI shows its own clear Russian text for each `code` and for a network failur
 - A simulated 409 also adds a competing booking to the data.
 - The set "now" applies to the UI and to the mock server.
 - The panel is in the dev server and in the demo build (`vite build --mode demo`), which goes to Vercel. The default production build must not contain it.
+- The panel is sticky at the bottom of the window and looks clearly like a developer tool.
 - A data reset restores the seed bookings, closes an open form, removes the draft, clears the set "now" and the scenario, shows the first screen and a toast.
 
 ## 6. Stack

@@ -1,9 +1,9 @@
-import { useEffect, useState, useSyncExternalStore, type SubmitEvent } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type SubmitEvent } from 'react'
 import { currentInstant, onClockChange, setInstant } from '../clock'
 import { officeNow } from '../domain/time'
 import { getControls, onControlsChange, resetData, setControls, type Controls } from '../mocks/controls'
 import { offices } from '../mocks/seed'
-import button from '../components/button.module.css'
+import { useInstant } from '../useInstant'
 import styles from './DevPanel.module.css'
 
 export const RESET_DONE = 'room-booking:reset-done'
@@ -32,12 +32,52 @@ function reset() {
 
 const toFailure = (value: string) => (value === '500' ? 500 : value || null)
 
+const SCENARIO = { conflict: '409', 500: '500', network: 'нет сети' }
+
+/** What the closed bar shows: each setting that is not the default. */
+function activeSettings({ write, read, delay }: Controls, moved: boolean, instant: Date): string[] {
+  const now = officeNow(instant, offices[0])
+  const today = officeNow(new Date(), offices[0]).date
+  const day = now.date === today ? '' : `${now.date.slice(8)}.${now.date.slice(5, 7)} `
+  return [
+    write && `${SCENARIO[write]} на сохранение`,
+    read && `${SCENARIO[read]} на загрузку`,
+    delay !== 400 && `${delay / 1000} с`,
+    moved && `время ${day}${now.time}`,
+  ].filter((text) => typeof text === 'string')
+}
+
+/**
+ * `--dev-bar` is the height of the closed bar: the toasts stay above it.
+ * The scroll padding keeps the focused element of the app out from behind the panel.
+ */
+function useBarHeight() {
+  const bar = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const summary = bar.current!
+    const panel = summary.parentElement!
+    const root = document.documentElement.style
+    const observer = new ResizeObserver(() => {
+      root.setProperty('--dev-bar', `${summary.offsetHeight + panel.clientTop}px`)
+      root.scrollPaddingBottom = `${panel.offsetHeight + 8}px`
+    })
+    observer.observe(summary)
+    observer.observe(panel)
+    return () => observer.disconnect()
+  }, [])
+  return bar
+}
+
 export function DevPanel({ resetDone }: { resetDone: boolean }) {
   // A string snapshot: getControls() gives a new object each time.
   const controls = JSON.parse(useSyncExternalStore(onControlsChange, () => JSON.stringify(getControls()))) as Controls
   const moved = useSyncExternalStore(onClockChange, isMoved)
   const [when, setWhen] = useState(movedTime)
   const [toast, setToast] = useState('')
+  const instant = useInstant()
+  const bar = useBarHeight()
+  const timeField = useRef<HTMLInputElement>(null)
+  const active = activeSettings(controls, moved, instant)
 
   useEffect(() => {
     if (!resetDone) return
@@ -57,12 +97,17 @@ export function DevPanel({ resetDone }: { resetDone: boolean }) {
   const realTime = () => {
     setInstant(null)
     setWhen('')
+    timeField.current?.focus() // the button becomes disabled
   }
 
   return (
     <>
       <details className={styles.dev}>
-        <summary>Панель разработчика и QA</summary>
+        <summary ref={bar} className={active.length ? styles.active : undefined}>
+          <span className={styles.badge}>DEV</span>
+          <span className={styles.title}>Панель разработчика и QA</span>
+          <span className={styles.status}>{active.join(' · ') || 'всё как обычно'}</span>
+        </summary>
         <div className={styles.grid}>
           <label className={styles.field}>
             Ответ на сохранение или удаление
@@ -97,16 +142,25 @@ export function DevPanel({ resetDone }: { resetDone: boolean }) {
           <form className={styles.time} onSubmit={applyTime}>
             <label className={styles.field}>
               Сейчас, время офиса
-              <input type="datetime-local" required value={when} onChange={(e) => setWhen(e.target.value)} />
+              {/* min and max stop a half-typed year such as 0002 */}
+              <input
+                ref={timeField}
+                type="datetime-local"
+                required
+                min="2000-01-01T00:00"
+                max="2099-12-31T23:59"
+                value={when}
+                onChange={(e) => setWhen(e.target.value)}
+              />
             </label>
-            <button className={button.btn}>Установить время</button>
-            <button className={button.btn} type="button" disabled={!moved} onClick={realTime}>
+            <button>Установить время</button>
+            <button type="button" disabled={!moved} onClick={realTime}>
               Вернуть реальное время
             </button>
+            <button type="button" className={styles.reset} onClick={reset}>
+              Сбросить данные
+            </button>
           </form>
-          <button className={button.btn} type="button" onClick={reset}>
-            Сбросить данные
-          </button>
         </div>
       </details>
       <div className={styles.toast} role="status">
