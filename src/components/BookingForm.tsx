@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import type { Booking, Office } from '../api/types'
 import { endOptions, startOptions, type Day, type TimeOption } from '../domain/options'
 import type { Now } from '../domain/time'
-import { bookingTitle } from '../domain/title'
 import { validateBooking } from '../domain/validate'
 import styles from './BookingForm.module.css'
-import { span, type Problem } from './bookingText'
+import { namedAs, span, type Problem } from './bookingText'
 import button from './button.module.css'
 import { DateInput } from './DateInput'
 import { DeleteDialog } from './DeleteDialog'
@@ -65,7 +64,7 @@ export function BookingForm({ booking, office, day, now, updatedAt }: Props) {
     banner = [
       'Это время уже занято. Выберите другое.',
       [
-        other && `Его занимает «${bookingTitle(other)}», ${span(other)}.`,
+        other && `Его занимает ${other.title ? '' : 'бронь '}${namedAs(other)}, ${span(other)}.`,
         updatedAt > problem.at && 'Расписание обновлено.',
         'Остальные данные остались в форме.',
       ]

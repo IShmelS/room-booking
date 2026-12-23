@@ -7,9 +7,8 @@ import type { Booking, CreateBookingBody, Office, UpdateBookingBody } from '../a
 import { currentInstant } from '../clock'
 import { defaultEnd, endOptions, type Day } from '../domain/options'
 import { bookingState, officeNow } from '../domain/time'
-import { bookingTitle } from '../domain/title'
 import { TITLE_MAX, validateBooking } from '../domain/validate'
-import { isFullDate, problemOf, span, type Problem } from './bookingText'
+import { isFullDate, namedAs, problemOf, span, type Problem } from './bookingText'
 import { hasDraft, removeDraft, writeDraft, type Draft } from './draft'
 
 /** All values of the form are here (in React Hook Form). An empty title is no title. */
@@ -86,7 +85,7 @@ export function useBookingForm({ office, heading, onSaved, draft }: Options) {
     if (errors.date) delete errors.start // one reason is enough
     const { conflict } = result
     if (conflict) {
-      const message = `Пересекается с бронью «${bookingTitle(conflict)}», ${span(conflict)}. Выберите другое время.`
+      const message = `Пересекается с бронью ${namedAs(conflict)}, ${span(conflict)}. Выберите другое время.`
       set('start', message, 'conflict')
     }
     return { values: {}, errors }
@@ -148,8 +147,8 @@ export function useBookingForm({ office, heading, onSaved, draft }: Options) {
     removeDraft() // at once: a reload during the refresh must not bring back a saved form
     onSaved(saved) // the server has the truth: another user can have moved the booking
     await refresh() // the form stays busy until the list has the saved booking
-    const name = bookingTitle(saved)
-    setToast({ text: original ? `Изменения в брони «${name}» сохранены` : `Бронь «${name}» создана` })
+    const name = namedAs(saved)
+    setToast({ text: original ? `Изменения в брони ${name} сохранены` : `Бронь ${name} создана` })
     leave()
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
     // After the focus call of leave(), which also scrolls.
@@ -205,7 +204,7 @@ export function useBookingForm({ office, heading, onSaved, draft }: Options) {
     },
     async deleted() {
       await refresh()
-      setToast({ text: `Бронь «${bookingTitle(original!)}» удалена` })
+      setToast({ text: `Бронь ${namedAs(original!)} удалена` })
       leave()
     },
   }

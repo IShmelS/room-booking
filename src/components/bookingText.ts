@@ -8,6 +8,9 @@ export const problemOf = (error: unknown): Problem =>
 
 export const span = ({ start, end }: Pick<Booking, 'start' | 'end'>) => `${start}–${end}`
 
+/** For a sentence about "бронь": a booking without a title gets no quotation marks. */
+export const namedAs = ({ title }: Pick<Booking, 'title'>) => (title ? `«${title}»` : 'без названия')
+
 export const dayName = (date: string) =>
   new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(
     new Date(date),
