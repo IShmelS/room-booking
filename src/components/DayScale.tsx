@@ -44,7 +44,7 @@ export function DayScale({ office, date, now, segments, selection, heading, onSl
 
   return (
     <div
-      className={`${styles.scale} ${selection ? styles.picking : ''}`}
+      className={styles.scale}
       style={{ gridTemplateRows: `repeat(${rows}, minmax(44px, auto)) 20px` }}
     >
       {hours.map((t) => (
@@ -89,12 +89,13 @@ export function DayScale({ office, date, now, segments, selection, heading, onSl
         const Row = editable ? 'button' : 'div'
         const time = `${booking.start}–${booking.end}`
         const title = bookingTitle(booking)
+        const moved = selection?.start !== booking.start || selection.end !== booking.end
         const classes = [
           styles.bk,
           state === 'ongoing' && styles.live,
           state === 'finished' && styles.past,
           end - start === 30 && styles.short,
-          selection?.bookingId === booking.id && styles.sel,
+          selection?.bookingId === booking.id && moved && styles.sel,
         ]
         return (
           <Row
