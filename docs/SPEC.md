@@ -165,10 +165,11 @@ The UI shows its own clear Russian text for each `code` and for a network failur
 | Form: input violates a rule | An error in the form |
 | Form: request in progress | A submit state |
 | Create or edit: any failure | The form stays open, keeps all input and shows an error. |
+| Edit: 404 | Also, the list refreshes. |
 | Create or edit: 409 | Also, the list refreshes. The UI does not suggest another slot. |
 | Create or edit: network failure | Also, the list refreshes. The form stays, even if the refresh fails. |
-| Delete: 404 | This is a success. |
-| Delete: other failure | The booking stays in the list. An error shows. |
+| Delete: success, or 404 | 404 is a success. A toast shows. |
+| Delete: other failure | The booking stays in the list. The confirmation dialog stays open and shows the error. An edit form below it keeps its input. |
 
 ### 4.3 Acceptance criteria
 
@@ -180,7 +181,8 @@ The UI shows its own clear Russian text for each `code` and for a network failur
 - Scenarios: 409, 500, network failure, delay, data reset, a set "now" time.
 - A simulated 409 also adds a competing booking to the data.
 - The set "now" applies to the UI and to the mock server.
-- The panel shows only in a dev build. A production build must not contain it. The Vercel demo is a dev build with the panel.
+- The panel is in the dev server and in the demo build (`vite build --mode demo`), which goes to Vercel. The default production build must not contain it.
+- A data reset restores the seed bookings, closes an open form, removes the draft, clears the set "now" and the scenario, shows the first screen and a toast.
 
 ## 6. Stack
 

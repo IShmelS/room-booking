@@ -107,3 +107,11 @@ D22 to D49 answer the questions Q1 to Q28.
 | D58 | Team: developer (Sonnet), lead (Opus), architect (Fable, only on escalation), QA-1 for logic and API (Opus), QA-2 for the UI (Opus). Two fix rounds per task at most; if major bugs remain, the reviewer fixes them. The User selects which QA findings to fix. | User | User | 2026-12-23 16:19 |
 | D59 | MSW answers in the production build. This changes D17 and D23, which had no production build. | User | User | 2026-12-23 16:19 |
 | D60 | The User connects Vercel after the first task (frame, CI, MSW). This closes Q9 and D30. | User | User | 2026-12-23 16:19 |
+| D61 | Vercel runs `vite build --mode demo`. The panel loads with a dynamic import behind `import.meta.env.MODE !== 'production'`. MSW starts in every build. CI checks that the default build does not contain the panel. This replaces "dev build" in D23. | Architect subagent | Architect subagent, under D51 | 2026-12-23 16:21 |
+| D62 | The list refreshes after a 404 on edit. It does not refresh after a `READ_ONLY` error. | Architect subagent | Architect subagent, under D51 | 2026-12-23 16:21 |
+| D63 | The error of a failed delete shows in the confirmation dialog, which stays open. | Architect subagent | Architect subagent, under D51 | 2026-12-23 16:21 |
+| D64 | A data reset also closes an open form, removes the draft, clears the set "now" and the scenario, and shows the first screen and a toast. | Architect subagent | Architect subagent, under D51 | 2026-12-23 16:21 |
+| D65 | A successful delete, including a 404, shows a toast. | Architect subagent | Architect subagent, under D51 | 2026-12-23 16:21 |
+| D66 | The task list in `docs/TASKS.md` and the added dependencies (`@hookform/resolvers`, the usual Vite and ESLint plugins for React and TypeScript) are approved. | Claude | User | 2026-12-23 16:22 |
+| D67 | Nine changes to the approved design after a second design review. They are in T4, T5 and T7 of `docs/TASKS.md`. `docs/mockups/final.html` contains them. | Claude | User | 2026-12-23 16:30 |
+| D68 | The UI texts are those of `docs/mockups/final.html`, after a review by an analyst subagent (Sonnet) with the humanizer skill. | User | User | 2026-12-23 16:31 |
