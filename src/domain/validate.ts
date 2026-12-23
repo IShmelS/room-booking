@@ -6,6 +6,8 @@ import type { Now } from './time'
 
 dayjs.extend(utc)
 
+export const TITLE_MAX = 100 // BR-13
+
 export type FieldError = {
   field: keyof CreateBookingBody
   /** 'INPUT': a missing value or a wrong type or format. */
@@ -74,7 +76,7 @@ export function validateBooking(
 
   const title = text('title')?.trim()
   if (title === undefined && raw.title !== undefined) fail('title', 'INPUT')
-  else if (title && (title.length < 2 || title.length > 100)) fail('title', 'BR-13')
+  else if (title && (title.length < 2 || title.length > TITLE_MAX)) fail('title', 'BR-13')
 
   // An empty title is no title: the booking gets no `title` key.
   const booking = { roomId, date, start, end, ...(title && { title }) } as CreateBookingBody

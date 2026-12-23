@@ -41,13 +41,11 @@ export const getOffices = async (): Promise<Office[]> => (await request('/api/of
 export const getBookings = async (date: string): Promise<Booking[]> =>
   (await request(`/api/bookings?date=${encodeURIComponent(date)}`)).json()
 
-export const createBooking = async (body: CreateBookingBody): Promise<void> => {
-  await request('/api/bookings', 'POST', body)
-}
+export const createBooking = async (body: CreateBookingBody): Promise<Booking> =>
+  (await request('/api/bookings', 'POST', body)).json()
 
-export const updateBooking = async (id: string, body: UpdateBookingBody): Promise<void> => {
-  await request(bookingPath(id), 'PATCH', body)
-}
+export const updateBooking = async (id: string, body: UpdateBookingBody): Promise<Booking> =>
+  (await request(bookingPath(id), 'PATCH', body)).json()
 
 export const deleteBooking = async (id: string): Promise<void> => {
   await request(bookingPath(id), 'DELETE')

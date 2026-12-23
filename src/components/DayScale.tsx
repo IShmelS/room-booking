@@ -1,12 +1,13 @@
-import { useCallback, type RefObject } from 'react'
+import type { RefObject } from 'react'
 import type { Booking, Office } from '../api/types'
 import { bookingState, type Now } from '../domain/time'
 import { bookingTitle } from '../domain/title'
 import styles from './DayScale.module.css'
 import { hhmm, minutes, type Segment } from './segments'
+import { useKeepFocus } from './useKeepFocus'
 
 /** The interval of the open form. `bookingId` is the edited booking, `bad` marks an error of the interval. */
-export type Selection = { start: string; end: string; bookingId?: string; bad?: boolean }
+export type Selection = { start: string; end: string; bookingId?: string; bad?: boolean; busy?: boolean }
 
 type Props = {
   office: Office
@@ -25,13 +26,7 @@ const duration = (total: number) =>
   [total >= 60 && `${Math.floor(total / 60)} ч`, total % 60 && `${total % 60} мин`].filter(Boolean).join(' ')
 
 export function DayScale({ office, date, now, segments, selection, heading, onSlot, onBooking }: Props) {
-  // React runs the cleanup before it removes the node. It must be stable, or it runs on each render.
-  const keepFocus = useCallback(
-    (node: HTMLElement | null) => () => {
-      if (node === document.activeElement) heading.current?.focus()
-    },
-    [heading],
-  )
+  const keepFocus = useKeepFocus(heading)
   const open = minutes(office.workingHours.start)
   const close = minutes(office.workingHours.end)
   const rows = (close - open) / 30
@@ -73,6 +68,8 @@ export function DayScale({ office, date, now, segments, selection, heading, onSl
               <button
                 key={`slot-${t}`}
                 ref={keepFocus}
+                data-k={`slot-${hhmm(t)}`}
+                aria-disabled={selection?.busy}
                 type="button"
                 className={styles.slot}
                 style={at(t, t + 30)}
@@ -107,6 +104,7 @@ export function DayScale({ office, date, now, segments, selection, heading, onSl
             {...(editable && {
               type: 'button' as const,
               ref: keepFocus,
+              'data-k': `booking-${booking.id}`,
               'aria-label': `Изменить: ${title}, ${time}`,
               onClick: () => onBooking(booking),
             })}

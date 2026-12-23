@@ -1,9 +1,15 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, type InputHTMLAttributes } from 'react'
+import { isFullDate } from './bookingText'
 
-type Props = { id: string; value: string; disabled?: boolean; onChange: (date: string) => void }
+type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> & {
+  value: string
+  onChange: (date: string) => void
+  /** Leave a date that is not complete in the field: the form shows an error for it. */
+  keepInvalid?: boolean
+}
 
 /** A typed date applies on blur or Enter, a date from the calendar popup at once. */
-export function DateInput({ value, onChange, ...rest }: Props) {
+export function DateInput({ value, onChange, keepInvalid, ...rest }: Props) {
   const input = useRef<HTMLInputElement>(null)
   // True only while a key is down. A change without a key is a pick in the calendar popup.
   const keyed = useRef(false)
@@ -14,9 +20,8 @@ export function DateInput({ value, onChange, ...rest }: Props) {
 
   const apply = () => {
     const el = input.current!
-    // Empty, incomplete (a half-typed year is 0002) or a year of more than 4 digits: keep the old date.
-    if (el.value.length === 10 && el.value >= '1000' && el.value !== value) onChange(el.value)
-    else el.value = value
+    if (isFullDate(el.value) && el.value !== value) onChange(el.value)
+    else if (!keepInvalid) el.value = value // to set the value would also erase the typed text
   }
 
   return (
