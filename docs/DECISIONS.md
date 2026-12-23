@@ -40,8 +40,6 @@ The task permits UI and icon libraries. No decision selects one.
 | The title length counts UTF-16 units, not visible characters. | One emoji counts as 2 characters or more. | D71 |
 | Invisible characters count as title characters. | A booking can have a title that looks empty. | D71 |
 | The mock does not check the format of dates and times in the storage. | A row that a person changed by hand can have a corrupt time and stays in the data. | D71 |
-| After a typed date in the header or in the form, the first click on the scale or in the header can be lost. | The user clicks a second time. | D74 |
-| A date after 31.12.9999 is not supported. | The next day after 31.12.9999 is not correct. | D74 |
 
 ## Decision log
 
@@ -126,3 +124,7 @@ D22 to D49 answer the questions Q1 to Q28.
 | D73 | The dev/QA panel is sticky at the bottom of the window and looks clearly like a developer tool, not like a part of the app. A designer subagent reviews the interface with the frontend-design skill. | User | User | 2026-12-23 17:11 |
 | D74 | Of the QA-2 findings, the team fixes: an invalid typed date, a booking that another user moved, long words in a conflict text, the early end of the second toast, the focus at the end of the day. Not fixed: a lost first click after a typed date in the header and on the scale, dates after 31.12.9999, active buttons for a booking that started. | Claude | User | 2026-12-23 17:21 |
 | D75 | A designer subagent redesigns the filters in the header: styled select, smaller buttons, larger arrows, a more convenient date picker. This changes the approved design. | User | User | 2026-12-23 17:21 |
+| D76 | The opened dropdown gets styles, the selected room shows with the background only, and the action buttons get SVG icons. This changes the approved design. | User | User | 2026-12-23 17:30 |
+| D78 | The selected interval is a frame around the rows of the scale, not a box beside them, so the rows do not move. The arrow of a select has more space from the edge. This changes the approved design. | User | User | 2026-12-23 17:33 |
+| D79 | The user selects a date only in a month calendar and does not type it. Thus an invalid date and a lost click after a typed date are not possible, and the last date is 31.12.9999. This makes D75 concrete and closes two items that D74 did not fix. | Designer subagent | Designer subagent, under D51 and D75 | 2026-12-23 17:30 |
+| D80 | In the form, the main button takes a whole row. "Закрыть" and "Удалить" share the next row in two equal halves. Without "Удалить", "Закрыть" takes the whole row. | User | User | 2026-12-23 17:45 |

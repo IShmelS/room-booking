@@ -7,9 +7,10 @@ import { validateBooking } from '../domain/validate'
 import styles from './BookingForm.module.css'
 import { span, type Problem } from './bookingText'
 import button from './button.module.css'
-import { DateInput } from './DateInput'
+import { DatePicker } from './DatePicker'
 import { DeleteDialog } from './DeleteDialog'
 import fields from './field.module.css'
+import { Icon } from './Icon'
 import status from './Status.module.css'
 import type { useBookingForm } from './useBookingForm'
 
@@ -109,8 +110,7 @@ export function BookingForm({ booking, office, day, now, updatedAt }: Props) {
           // The state is one render late for a fast second click: the attribute is not.
           saveButton.current!.dataset.sent = 'true'
           saveButton.current!.focus() // the fields are disabled during the request
-          const date = element.current!.querySelector<HTMLInputElement>('#f-date')!.value
-          void booking.submit(date).finally(() => delete saveButton.current?.dataset.sent)
+          void booking.submit().finally(() => delete saveButton.current?.dataset.sent)
         }}
       >
         <h3 id="form-heading">{original ? 'Изменить бронь' : 'Новая бронь'}</h3>
@@ -155,12 +155,12 @@ export function BookingForm({ booking, office, day, now, updatedAt }: Props) {
           </p>
         </div>
         <div className={fields.field}>
-          <label htmlFor="f-date">Дата</label>
-          <DateInput
+          <label htmlFor="f-date" id="f-date-label">Дата</label>
+          <DatePicker
             id="f-date"
-            keepInvalid
+            labelId="f-date-label"
+            today={now.date}
             min={now.date}
-            required
             value={values.date}
             disabled={isSubmitting}
             onChange={(date) => booking.change({ date })}
@@ -179,9 +179,9 @@ export function BookingForm({ booking, office, day, now, updatedAt }: Props) {
             {timeError}
           </p>
         </div>
-        {/* No blur on mouse down: a date that applies on blur can remove an error and move the button away. */}
-        <div className={styles.actions} onMouseDown={(e) => e.preventDefault()}>
+        <div className={styles.actions}>
           <button ref={saveButton} className={button.main} aria-disabled={isSubmitting}>
+            <Icon name={original ? 'save' : 'book'} />
             {isSubmitting ? 'Сохраняем…' : original ? 'Сохранить' : 'Забронировать'}
           </button>
           <button
@@ -190,19 +190,21 @@ export function BookingForm({ booking, office, day, now, updatedAt }: Props) {
             aria-disabled={isSubmitting}
             onClick={() => !isSubmitting && booking.close()}
           >
+            <Icon name="close" />
             Закрыть
           </button>
           {original && (
             <button
               type="button"
-              className={`${button.danger} ${styles.delete}`}
+              className={button.danger}
               aria-disabled={isSubmitting}
               onClick={(e) => {
                 if (isSubmitting) return
-                e.currentTarget.focus() // a mouse click gives no focus here, and the dialog returns it on close
+                e.currentTarget.focus() // a mouse click gives no focus in Safari, and the dialog returns it on close
                 setDeleting(true)
               }}
             >
+              <Icon name="delete" />
               Удалить
             </button>
           )}

@@ -4,6 +4,13 @@
   --red: #a3262a; --red-tint: #fbe6e5;
   --hatch: repeating-linear-gradient(135deg, #e6ecee 0 6px, #dbe3e6 6px 8px);
   --sign: 'Segoe UI', system-ui, sans-serif;
+  /* The height and the text of a control: for a mouse here, for touch below. */
+  --control: 36px; --control-text: 15px;
+  /* The calendar and the opened lists: the distance to the control and to the edge of the screen. */
+  --gap: 6px; --shadow: 0 8px 24px rgb(21 48 58 / .22);
+}
+@media (pointer: coarse), (max-width: 767.98px) {
+  :root { --control: 44px; --control-text: 16px; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.45 'Segoe UI', system-ui, sans-serif; }
@@ -11,3 +18,12 @@ h1, h2, h3, p { margin: 0; }
 h1, h2, h3 { font-family: var(--sign); font-weight: 600; line-height: 1.15; }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--petrol); outline-offset: 2px; }
+
+/* The other positions of the calendar and of the opened lists, below or above the control, never on the dev panel bar.
+   "wide": a narrow screen has no room to the right of the left edge of the control. */
+@position-try --below-wide { position-area: bottom span-all; margin: var(--gap) 8px calc(var(--gap) + var(--dev-bar, 0px)); }
+@position-try --above { position-area: top span-right; margin: var(--gap) 8px var(--gap) 0; }
+@position-try --above-wide { position-area: top span-all; margin: var(--gap) 8px; }
+/* No room below and no room above: at the bottom of the screen, over the control. */
+@position-try --pinned { position-area: span-all span-right; align-self: end; margin: 0 8px calc(var(--gap) + var(--dev-bar, 0px)) 0; }
+@position-try --pinned-wide { position-area: none; inset: auto 0 calc(var(--gap) + var(--dev-bar, 0px)); margin: 0 auto; }

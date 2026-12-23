@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import button from './button.module.css'
+import { Icon } from './Icon'
 import styles from './Status.module.css'
 
 export function Loading({ label }: { label: string }) {
@@ -23,6 +24,7 @@ export function Failure({ title, onRetry, children }: { title: string; onRetry: 
       {children}
       <br />
       <button type="button" className={button.btn} onClick={onRetry}>
+        <Icon name="retry" />
         Повторить
       </button>
     </div>
