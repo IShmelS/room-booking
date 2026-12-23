@@ -196,7 +196,7 @@ export function BookingForm({ booking, office, day, now, updatedAt }: Props) {
           {original && (
             <button
               type="button"
-              className={`${button.danger} ${styles.delete}`}
+              className={button.danger}
               aria-disabled={isSubmitting}
               onClick={(e) => {
                 if (isSubmitting) return

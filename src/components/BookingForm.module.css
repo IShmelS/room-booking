@@ -3,7 +3,6 @@
 .hint { color: var(--muted); font-size: 14px; }
 .error { color: var(--red); font-size: 14px; overflow-wrap: anywhere; }
 .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.actions button { padding: 0 12px 0 10px; }
-.actions button:first-child { flex: 1 0 auto; }
-.delete { margin-left: auto; }
+/* The main button has a row. The others share the next row, and one alone takes all of it. */
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.actions button:first-child, .actions button:nth-child(2):last-child { grid-column: 1 / -1; }
