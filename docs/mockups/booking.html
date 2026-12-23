@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Макет: бронирование переговорных</title>
+<style>
+/* Mockup only. Tokens are shared by all variants, so the comparison is about layout, not color. */
+:root {
+  --ground: #eef3f5; --surface: #fff; --ink: #15303a; --muted: #48606a; --line: #c3d0d5; --edge: #6f8790;
+  --petrol: #0b5c73; --petrol-tint: #d5e8ee; --saffron: #f2b632; --saffron-tint: #fff1c9;
+  --red: #a3262a; --red-tint: #fbe6e5;
+  --hatch: repeating-linear-gradient(135deg, #e6ecee 0 6px, #dbe3e6 6px 8px);
+  --sign: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3, .time { font-family: var(--sign); font-weight: 600; line-height: 1.15; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--petrol); outline-offset: 2px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Mockup switcher, not part of the app */
+.kit { background: var(--ink); color: #fff; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; font-size: 14px; }
+.kit :focus-visible { outline-color: var(--saffron); }
+.kit-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.kit button, .kit select { min-height: 40px; padding: 0 12px; background: transparent; color: #fff; border: 1px solid #8fa6af; border-radius: 4px; cursor: pointer; }
+.kit button[aria-pressed=true] { background: #fff; color: var(--ink); font-weight: 600; }
+.kit option { color: var(--ink); background: #fff; }
+.kit label { display: flex; gap: 8px; align-items: center; }
+
+/* Shared app parts */
+.app { margin: 0 auto; padding: 20px 16px 48px; }
+.app.A { max-width: 1080px; } .app.B { max-width: 760px; } .app.C { max-width: 1320px; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; margin-bottom: 16px; }
+.top h1 { font-size: 22px; }
+.clock { color: var(--muted); font-size: 14px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; margin-bottom: 20px; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field > label, .legend { font-size: 14px; color: var(--muted); }
+input, select { width: 100%; min-height: 44px; padding: 0 10px; background: var(--surface); border: 1px solid var(--edge); border-radius: 4px; }
+[aria-invalid=true] { border: 2px solid var(--red); }
+.daynav { display: flex; gap: 6px; }
+.daynav input { width: 150px; }
+.btn { min-height: 44px; padding: 0 16px; border: 1px solid var(--edge); border-radius: 4px; background: var(--surface); cursor: pointer; }
+.btn:hover { border-color: var(--ink); }
+.btn.main { background: var(--petrol); border-color: var(--petrol); color: #fff; font-weight: 600; }
+.btn.main:hover { background: #084759; }
+.btn.danger { color: var(--red); border-color: var(--red); }
+.btn[disabled] { opacity: .65; cursor: progress; }
+.day { font-size: 28px; margin-bottom: 14px; }
+.day::first-letter { text-transform: uppercase; }
+.note { padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; margin-bottom: 14px; }
+.fail { padding: 12px 14px; background: var(--red-tint); border-left: 6px solid var(--red); border-radius: 4px; }
+.fail strong { display: block; }
+.fail .btn { margin-top: 10px; }
+.err { color: var(--red); font-size: 14px; }
+.hint { color: var(--muted); font-size: 14px; }
+.skel { display: grid; gap: 10px; margin-top: 12px; }
+.skel i { height: 52px; border-radius: 4px; background: #d6e0e4; }
+.skel i:nth-child(2) { height: 88px; } .skel i:nth-child(4) { width: 70%; }
+@media (prefers-reduced-motion: no-preference) { .skel i { animation: pulse 1.4s ease-in-out infinite alternate; } }
+@keyframes pulse { to { opacity: .45; } }
+
+.form { display: grid; gap: 14px; }
+.form h3 { font-size: 20px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.acts .danger { margin-left: auto; }
+
+.bk { text-align: left; border: 0; border-left: 6px solid var(--petrol); background: var(--petrol-tint); border-radius: 4px; overflow: hidden; min-width: 0; }
+button.bk { cursor: pointer; }
+button.bk:hover { background: #c1dce5; }
+.bk.past { border-color: var(--edge); background: var(--hatch); color: var(--muted); }
+.bk.live { border-color: var(--saffron); background: var(--saffron-tint); }
+.bk.sel { outline: 2px dashed var(--ink); outline-offset: -2px; }
+.tag { display: inline-block; font-size: 13px; line-height: 1.3; padding: 1px 6px; border-radius: 3px; background: var(--surface); color: var(--ink); }
+.bk .tag { position: relative; z-index: 3; } /* above the now line */
+.tag.now { background: var(--saffron); font-weight: 600; }
+.slot { border: 0; background: var(--surface); cursor: pointer; color: var(--muted); }
+.slot:hover { background: #e3f0f4; color: var(--ink); }
+.slot:focus-visible { outline-offset: -3px; z-index: 3; position: relative; }
+.gone { background: var(--hatch); color: var(--muted); font-size: 13px; }
+.pick { border: 3px dashed var(--petrol); border-radius: 4px; pointer-events: none; font-size: 13px; z-index: 2; min-width: 0; overflow: hidden; }
+.pick.bad { border-color: var(--red); }
+.pick span { display: inline-block; background: var(--petrol); color: #fff; padding: 1px 6px; }
+.pick.bad span { background: var(--red); }
+
+dialog { border: 0; border-radius: 6px; padding: 24px; max-width: 420px; width: calc(100% - 32px); color: var(--ink); }
+dialog::backdrop { background: rgb(21 48 58 / .6); }
+dialog h2 { font-size: 22px; margin-bottom: 8px; }
+dialog .acts { margin-top: 20px; }
+#toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 4px; z-index: 9; }
+#toast:empty { display: none; }
+
+/* A: vertical day scale with a side panel */
+.plates { display: flex; gap: 8px; }
+.plate { font-family: var(--sign); font-size: 18px; min-height: 44px; padding: 0 18px; background: var(--surface); border: 1px solid var(--edge); border-radius: 4px; cursor: pointer; }
+.plate[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: inset 0 -4px var(--saffron); }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 28px; align-items: start; }
+.panel { position: sticky; top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 20px; }
+.scale { display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-template-rows: repeat(18, 44px) 20px; position: relative; padding-top: 10px; }
+.scale.picking { grid-template-columns: 56px minmax(0, 1fr) 130px; }
+.scale .hour { grid-column: 1; transform: translateY(-9px); font-family: var(--sign); font-size: 16px; color: var(--muted); }
+.scale .slot, .scale .gone, .scale .bk { grid-column: 2; }
+.scale .slot { text-align: left; padding: 0 12px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+.scale .slot b { font-weight: 400; font-size: 20px; }
+.scale .gone { padding: 4px 12px; border-top: 1px solid var(--line); }
+.scale .bk { margin: 1px 0; padding: 7px 12px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-content: flex-start; align-items: baseline; }
+.scale .bk.short { flex-wrap: nowrap; }
+.scale .bk.short .time { white-space: nowrap; }
+.scale .bk .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 100%; }
+.scale .pick { grid-column: 3; margin-left: 8px; }
+.nowline { grid-area: 1 / 1 / 19 / -1; position: relative; pointer-events: none; z-index: 2; }
+.nowline i { position: absolute; left: 0; right: 0; top: var(--p); border-top: 2px solid var(--ink); }
+.nowline .tag { position: absolute; left: 0; top: var(--p); transform: translateY(-50%); font-family: var(--sign); font-size: 15px; }
+@media (max-width: 799px) {
+  .split { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .panel { position: static; padding: 16px; }
+  .scale .bk.short .tag { display: none; } /* the hatch and the now line show it */
+  .split.editing .scale { display: none; } /* the form takes the place of the scale: no overlay, no focus trap */
+  .split:not(.editing) .panel { order: -1; }
+}
+
+/* B: list of the day, form opens in the row */
+.B .controls > .field { flex: 1 1 150px; }
+.B .controls > .wide { flex: 1 1 100%; }
+.B .daynav input { flex: 1; width: auto; min-width: 0; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.row { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 12px 14px; }
+.row .time { font-size: 20px; white-space: nowrap; }
+.row .name { font-weight: 600; overflow-wrap: anywhere; }
+.row.free { background: var(--surface); border: 1px dashed var(--edge); border-radius: 4px; }
+.row .acts { flex-wrap: nowrap; }
+.row .acts .danger { margin: 0; }
+.nowrow { display: flex; align-items: center; gap: 10px; font-family: var(--sign); }
+.nowrow::after { content: ""; flex: 1; border-top: 2px solid var(--ink); }
+.B details { background: var(--hatch); border-radius: 4px; }
+.B summary { padding: 12px 14px; cursor: pointer; min-height: 44px; }
+.B details .list { padding: 0 8px 8px; }
+.B details .bk { background: var(--ground); }
+.inrow { background: var(--surface); border: 2px solid var(--petrol); border-radius: 6px; padding: 18px; }
+@media (max-width: 599px) {
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .row .acts .btn { flex: 1; }
+}
+
+/* C: rooms side by side. One DOM; the axis turns from horizontal to vertical below 900 px. */
+.board { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px 16px; }
+.roomrow { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; }
+.roomrow + .roomrow { margin-top: 10px; }
+.roomrow h3 { font-size: 20px; }
+.lane { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); grid-template-rows: 118px; position: relative; border: 1px solid var(--line); }
+.axis .lane { grid-template-rows: 26px; border-color: transparent; }
+.lane > .at { grid-row: 1; grid-column: var(--s) / var(--e); }
+.lane .hour { font-family: var(--sign); font-size: 15px; color: var(--muted); }
+.lane .slot { border-left: 1px solid var(--line); font-size: 20px; padding: 0; }
+.lane .gone { padding: 4px; border-left: 1px solid var(--line); overflow: hidden; }
+.lane .bk { margin: 0 1px; padding: 6px; font-size: 13px; line-height: 1.25; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+.lane .bk .name { font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; hyphens: auto; overflow-wrap: anywhere; }
+.lane .pick { display: flex; align-items: flex-end; }
+.lane .mark { position: absolute; z-index: 2; pointer-events: none; left: var(--p); top: 0; bottom: 0; border-left: 2px solid var(--ink); }
+.axis .mark { border: 0; } .axis .mark .tag { transform: translateX(-50%); font-family: var(--sign); font-size: 15px; }
+.dock { background: var(--surface); border: 2px solid var(--petrol); border-radius: 6px; padding: 16px; margin-top: 16px; }
+.C .hintline { margin-top: 12px; }
+@media (min-width: 900px) {
+  .C .fields { display: grid; grid-template-columns: 2fr 1fr 1fr 1.4fr; gap: 12px; align-items: start; }
+}
+@media (max-width: 899px) {
+  .C .fields { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+  .C .fields > :first-child, .C .fields > .pair { grid-column: 1 / -1; }
+  .board { display: flex; gap: 6px; padding: 10px 8px; }
+  .roomrow, .roomrow + .roomrow { display: block; flex: 1; min-width: 0; margin: 0; }
+  .roomrow.axis { flex: 0 0 44px; }
+  .roomrow h3 { font-size: 18px; height: 32px; }
+  .lane, .axis .lane { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(18, 44px); }
+  .lane > .at { grid-column: 1; grid-row: var(--s) / var(--e); }
+  .lane .slot, .lane .gone { border-left: 0; border-top: 1px solid var(--line); }
+  .lane .bk { margin: 1px 0; padding: 4px 6px; }
+  .lane .bk .name { -webkit-line-clamp: 2; }
+  .lane .bk.short { gap: 0; } .lane .bk.short .name { -webkit-line-clamp: 1; }
+  .lane .mark { left: 0; right: 0; bottom: auto; top: var(--p); border-left: 0; border-top: 2px solid var(--ink); }
+  .axis .mark .tag { transform: translateY(-50%); }
+  .dock { position: sticky; bottom: 0; z-index: 4; max-height: 50vh; overflow: auto; margin-inline: -8px; padding: 12px; }
+  .dock .form { gap: 10px; }
+}
+</style>
+</head>
+<body>
+<div class="kit" role="region" aria-label="Переключатель макета">
+  <div class="kit-tabs" role="group" aria-label="Вариант">
+    <button data-v="A">A. Шкала дня</button><button data-v="B">B. Список</button><button data-v="C">C. Комнаты рядом</button>
+  </div>
+  <label>Состояние
+    <select id="scene">
+      <option value="day">Обычный день</option><option value="loading">Загрузка</option>
+      <option value="empty">Пустой день</option><option value="error">Ошибка загрузки</option>
+      <option value="create">Форма: создание</option><option value="edit">Форма: редактирование</option>
+      <option value="busy">Форма: отправка</option><option value="conflict">Форма: конфликт 409</option>
+      <option value="network">Форма: ошибка сети</option><option value="delete">Удаление: подтверждение</option>
+    </select>
+  </label>
+</div>
+<main id="app"></main>
+<dialog id="del" aria-labelledby="del-h"></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+// Mockup only: fake data, no real booking logic. A link opens a state directly: #B/conflict
+const TODAY = '2026-12-23', NOW = 14 * 60 + 10, OPEN = 540, CLOSE = 1080;
+const OFFICES = [{ name: 'Маяк', rooms: ['Фонарь', 'Линза'] }, { name: 'Причал', rooms: ['Якорь'] }];
+const bk = (id, room, start, end, title, date = TODAY) => ({ id, room, start, end, title, date });
+const SEED = [
+  bk(1, 'Фонарь', 570, 600, 'Планёрка поддержки'), bk(2, 'Фонарь', 630, 720, 'Разбор макетов'),
+  bk(3, 'Фонарь', 810, 870, 'Ретроспектива'), bk(4, 'Фонарь', 900, 960, 'Собеседование, аналитик'),
+  bk(5, 'Фонарь', 960, 990, 'Созвон с подрядчиком'), bk(6, 'Линза', 660, 720, 'Сверка бюджета'),
+  bk(7, 'Линза', 870, 960, 'Обучение новичков'),
+  bk(8, 'Линза', 1020, 1050, 'Согласование договора аренды и плана переезда на второй этаж'),
+  bk(9, 'Якорь', 720, 780, 'Приёмка поставки'), bk(10, 'Якорь', 930, 990, 'Демо команды'),
+  bk(11, 'Фонарь', 600, 690, 'Итоги недели', '2026-12-22'),
+];
+let data, S = {};
+const $ = q => document.querySelector(q);
+const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const hm = m => `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const span = (s, e) => `${hm(s)}–${hm(e)}`;
+const dur = m => [m >= 60 && `${m / 60 | 0} ч`, m % 60 && `${m % 60} мин`].filter(Boolean).join(' ');
+const pct = (NOW - OPEN) / (CLOSE - OPEN) * 100 + '%';
+const steps = (a, b) => { const r = []; for (let t = a; t <= b; t += 30) r.push(t); return r; };
+const dayName = () => new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(S.date));
+const isPast = t => S.date < TODAY || (S.date === TODAY && t < NOW);
+const isLive = b => b.date === TODAY && b.start <= NOW && b.end > NOW;
+const room = () => OFFICES[S.office].rooms[S.room];
+const list = r => data.filter(b => b.room === r && b.date === S.date).sort((a, b) => a.start - b.start);
+const clash = (r, s, e, id) => list(r).find(b => b.id !== id && s < b.end && e > b.start);
+const status = b => isLive(b) ? 'live' : isPast(b.start) ? 'past' : '';
+const statusTag = b => isLive(b) ? '<span class="tag now">Идёт сейчас</span>' : isPast(b.start) ? '<span class="tag">Завершена</span>' : b.fresh ? '<span class="tag">Новая</span>' : '';
+
+function segments(r) { // bookings, free runs and past runs of one room, in order
+  const out = []; let t = OPEN;
+  while (t < CLOSE) {
+    const b = list(r).find(x => x.start === t);
+    if (b) { out.push({ kind: 'book', s: t, e: b.end, b }); t = b.end; continue; }
+    const kind = isPast(t) ? 'gone' : 'free', last = out.at(-1);
+    if (last?.kind === kind) last.e = t + 30; else out.push({ kind, s: t, e: t + 30 });
+    t += 30;
+  }
+  return out;
+}
+function problem(f) {
+  if (S.date < TODAY) return 'Эта дата прошла. Выберите сегодня или позже.';
+  if (f.end <= f.start) return 'Конец должен быть позже начала.';
+  if (f.end - f.start > 120) return 'Бронь длится не больше 2 часов.';
+  if (isPast(f.start)) return 'Это время уже прошло.';
+  const c = clash(f.room, f.start, f.end, f.id);
+  return c ? `Пересекается с бронью «${c.title}», ${span(c.start, c.end)}.` : '';
+}
+
+/* Form: one markup, three ways to show unavailable time (open question in the spec) */
+function timeOptions(f, which) {
+  const v = f[which], start = which === 'start';
+  const why = t => {
+    const s = start ? t : f.start, e = start ? t + 30 : t;
+    return isPast(s) ? 'прошло' : clash(f.room, s, e, f.id) ? 'занято' : '';
+  };
+  let ts = start ? steps(OPEN, CLOSE - 30) : steps(f.start + 30, Math.min(f.start + 120, CLOSE));
+  if (S.v === 'C') ts = start ? steps(OPEN, CLOSE - 30) : steps(OPEN + 30, CLOSE);
+  if (S.v === 'B') ts = ts.filter(t => !why(t) || t === v);
+  return ts.map(t => {
+    const w = S.v === 'C' ? '' : why(t);
+    return `<option value="${t}" ${t === v ? 'selected' : ''} ${w && S.v === 'A' ? 'disabled' : ''}>${hm(t)}${w ? ` (${w})` : ''}</option>`;
+  }).join('');
+}
+function form() {
+  const f = S.form, c = f.err === 'conflict' && clash(f.room, f.start, f.end, f.id);
+  const p = !c && (S.v === 'C' || f.tried) ? problem(f) : '', badTime = c || p ? 'aria-invalid="true" aria-describedby="e-time"' : '';
+  const banner = c ? `<div class="fail" role="alert" id="e-time"><strong>Это время только что заняли</strong>
+      «${esc(c.title)}», ${span(c.start, c.end)}. Расписание обновлено. Выберите другое время, остальные данные на месте.</div>`
+    : f.err === 'network' ? `<div class="fail" role="alert"><strong>Нет связи с сервером, бронь не сохранена</strong>
+      Введённые данные остались в черновике. Проверьте соединение и сохраните ещё раз.</div>` : '';
+  const titleErr = f.titleErr ? '<p class="err" id="e-title">Введите название: от 2 до 100 символов.</p>' : '';
+  const sel = (k, label) => `<div class="field"><label for="f-${k}">${label}</label><select id="f-${k}" data-k="f-${k}" data-f="${k}" ${badTime}>${timeOptions(f, k)}</select></div>`;
+  const roomField = S.v === 'C' ? `<div class="field"><label for="f-room">Комната</label><select id="f-room" data-k="f-room" data-f="room">${OFFICES[S.office].rooms.map(r => `<option ${r === f.room ? 'selected' : ''}>${r}</option>`).join('')}</select></div>` : '';
+  return `<form class="form" novalidate aria-labelledby="form-h">
+    <h3 id="form-h">${f.id ? 'Изменить бронь' : 'Новая бронь'}${S.v === 'C' ? '' : `, ${f.room}`}</h3>${banner}
+    <div class="fields form">
+      <div class="field"><label for="f-title">Название</label><input id="f-title" data-k="f-title" value="${esc(f.title)}" maxlength="100" required autocomplete="off" ${f.titleErr ? 'aria-invalid="true" aria-describedby="e-title"' : ''}>${titleErr}</div>
+      ${roomField}
+      <div class="field"><label for="f-date">Дата</label><input type="date" id="f-date" data-k="f-date" data-date value="${S.date}"></div>
+      <div class="pair">${sel('start', 'Начало')}${sel('end', 'Конец')}</div>
+    </div>
+    ${p ? `<p class="err" id="e-time" role="alert">${esc(p)}</p>` : ''}
+    ${S.v === 'B' ? '<p class="hint">В списках только свободное время, до 2 часов подряд.</p>' : ''}
+    <div class="acts"><button class="btn main" data-k="f-save" ${f.busy ? 'disabled' : ''}>${f.busy ? 'Сохраняем…' : f.id ? 'Сохранить' : 'Забронировать'}</button>
+      <button type="button" class="btn" data-act="close" data-k="f-close">Закрыть</button>
+      ${f.id ? `<button type="button" class="btn danger" data-act="ask" data-id="${f.id}" data-k="f-del">Удалить</button>` : ''}</div>
+  </form>`;
+}
+
+/* Shared header parts */
+const officeField = () => `<div class="field"><label for="office">Офис</label><select id="office" data-k="office">${OFFICES.map((o, i) => `<option value="${i}" ${i === S.office ? 'selected' : ''}>${o.name}</option>`).join('')}</select></div>`;
+const dateField = () => `<div class="field wide"><label for="date">Дата</label><div class="daynav">
+  <button class="btn" data-act="shift" data-d="-1" data-k="prev" aria-label="Предыдущий день">‹</button>
+  <input type="date" id="date" data-k="date" data-date value="${S.date}">
+  <button class="btn" data-act="shift" data-d="1" data-k="next" aria-label="Следующий день">›</button>
+  <button class="btn" data-act="today" data-k="today">Сегодня</button></div></div>`;
+const top_ = () => `<div class="top"><h1>Переговорные</h1><p class="clock">Время офиса ${hm(NOW)}, UTC+4</p></div>`;
+const heading = () => `<h2 class="day" tabindex="-1" data-k="day">${dayName()}</h2>`;
+const pastNote = () => S.date < TODAY ? '<p class="note">Эта дата прошла. Брони можно только смотреть.</p>' : '';
+const emptyNote = rooms => rooms.some(r => list(r).length) || S.date < TODAY ? '' : '<p class="note">Броней пока нет. Выберите свободное время, чтобы забронировать.</p>';
+function gate(content) { // loading and error replace the day view, controls stay
+  if (S.view === 'loading') return '<div aria-busy="true"><p role="status">Загружаем брони…</p><div class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>';
+  if (S.view === 'error') return '<div class="fail" role="alert"><strong>Не удалось загрузить брони</strong>Проверьте соединение и загрузите расписание ещё раз.<br><button class="btn" data-act="reload" data-k="reload">Загрузить снова</button></div>';
+  return content();
+}
+const bookAttrs = b => isPast(b.start) ? ['div', ''] : ['button', `data-act="edit" data-id="${b.id}" data-k="b-${b.id}" aria-label="Изменить: ${esc(b.title)}, ${span(b.start, b.end)}"`];
+
+const VIEWS = {
+  A() {
+    const f = S.form, r = room(), row = (s, e) => `style="grid-row:${(s - OPEN) / 30 + 1}/${(e - OPEN) / 30 + 1}"`;
+    const free = segments(r).find(x => x.kind === 'free');
+    const scale = () => `<div class="scale ${f ? 'picking' : ''}">
+      ${steps(OPEN, CLOSE).filter(t => t % 60 === 0 && !(S.date === TODAY && Math.abs(t - NOW) < 20)).map(t => `<span class="hour" ${row(t, t + 30)}>${hm(t)}</span>`).join('')}
+      ${segments(r).map(x => {
+        if (x.kind === 'gone') return `<div class="gone" ${row(x.s, x.e)}>Прошло</div>`;
+        if (x.kind === 'free') return steps(x.s, x.e - 30).map(t => `<button class="slot" ${row(t, t + 30)} data-act="new" data-t="${t}" data-room="${r}" data-k="s-${t}" aria-label="Забронировать с ${hm(t)}"><span>${t === x.s ? `Свободно, ${dur(x.e - x.s)}` : ''}</span><b aria-hidden="true">+</b></button>`).join('');
+        const [el, at] = bookAttrs(x.b);
+        return `<${el} class="bk ${status(x.b)} ${x.e - x.s === 30 ? 'short' : ''} ${f?.id === x.b.id ? 'sel' : ''}" ${row(x.s, x.e)} ${at}><span class="time">${span(x.s, x.e)}</span><span class="name">${esc(x.b.title)}</span>${statusTag(x.b)}</${el}>`;
+      }).join('')}
+      ${f ? `<div class="pick ${problem(f) ? 'bad' : ''}" ${row(f.start, f.end)}><span>Ваш выбор</span></div>` : ''}
+      ${S.date === TODAY ? `<div class="nowline" style="--p:${pct}"><i></i><span class="tag now"><span class="vh">Сейчас </span>${hm(NOW)}</span></div>` : ''}</div>`;
+    const idle = S.date < TODAY ? '<p>Выберите сегодня или дату позже, чтобы забронировать.</p>'
+      : free ? `<div class="form"><p>Нажмите свободное время на шкале или начните с ближайшего: ${hm(free.s)}.</p><button class="btn main" data-act="new" data-t="${free.s}" data-room="${r}" data-k="new">Забронировать</button></div>`
+      : '<p>Свободного времени в этот день нет. Выберите другую дату или комнату.</p>';
+    return `${top_()}<div class="controls">${officeField()}
+      <div class="field"><span class="legend" id="rl">Комната</span><div class="plates" role="group" aria-labelledby="rl">${OFFICES[S.office].rooms.map((n, i) => `<button class="plate" aria-pressed="${i === S.room}" data-act="room" data-i="${i}" data-k="r-${i}">${n}</button>`).join('')}</div></div>${dateField()}</div>
+      ${heading()}${gate(() => `${pastNote()}${emptyNote([r])}<div class="split ${f ? 'editing' : ''}">${scale()}<aside class="panel" aria-label="Бронь">${f ? form() : idle}</aside></div>`)}`;
+  },
+  B() {
+    const f = S.form, r = room(), segs = segments(r); let placed = !f;
+    const inline = () => { placed = true; return `<li class="inrow">${form()}</li>`; };
+    const book = b => `<li class="bk row ${status(b)}"><span class="time">${span(b.start, b.end)}</span><div><p class="name">${esc(b.title)}</p>${statusTag(b)}</div>
+      ${isPast(b.start) ? '<span class="hint">Только просмотр</span>' : `<div class="acts"><button class="btn" data-act="edit" data-id="${b.id}" data-k="b-${b.id}" aria-label="Изменить: ${esc(b.title)}">Изменить</button><button class="btn danger" data-act="ask" data-id="${b.id}" data-k="d-${b.id}" aria-label="Удалить: ${esc(b.title)}">Удалить</button></div>`}</li>`;
+    const done = segs.filter(x => x.kind === 'gone' || (x.b && isPast(x.b.start) && !isLive(x.b)));
+    const doneBooks = done.filter(x => x.b);
+    const body = () => {
+      const rows = segs.filter(x => !done.includes(x)).map(x => {
+        if (x.b) {
+          if (f?.id === x.b.id) return inline();
+          const taken = f && !placed && !f.id && f.start >= x.s && f.start < x.e; // after a conflict: right below the booking that took the time
+          return book(x.b) + (taken ? inline() : '');
+        }
+        const here = f && !placed && !f.id && f.start >= x.s && f.start < x.e;
+        return here ? inline() : `<li class="row free"><span class="time">${span(x.s, x.e)}</span><span>Свободно, ${dur(x.e - x.s)}</span><button class="btn main" data-act="new" data-t="${x.s}" data-room="${r}" data-k="s-${x.s}" aria-label="Забронировать, свободно ${span(x.s, x.e)}">Забронировать</button></li>`;
+      }).join('');
+      const formTop = placed ? '' : `<ul class="list" style="margin-bottom:8px">${inline()}</ul>`; // no matching row, e.g. another date
+      return `${pastNote()}${emptyNote([r])}
+        ${done.length ? `<details ${S.date < TODAY ? 'open' : ''} style="margin-bottom:8px"><summary>Прошло ${span(OPEN, done.at(-1).e)}, броней: ${doneBooks.length}</summary><ul class="list">${doneBooks.map(x => book(x.b)).join('')}</ul></details>` : ''}
+        ${formTop}<ul class="list">${S.date === TODAY ? `<li class="nowrow"><span class="tag now">Сейчас ${hm(NOW)}</span></li>` : ''}${rows}</ul>`;
+    };
+    return `${top_()}<div class="controls">${officeField()}
+      <div class="field"><label for="room">Комната</label><select id="room" data-k="room">${OFFICES[S.office].rooms.map((n, i) => `<option value="${i}" ${i === S.room ? 'selected' : ''}>${n}</option>`).join('')}</select></div>${dateField()}</div>
+      ${heading()}${gate(body)}`;
+  },
+  C() {
+    const f = S.form, rooms = OFFICES[S.office].rooms, at = (s, e) => `style="--s:${(s - OPEN) / 30 + 1};--e:${(e - OPEN) / 30 + 1}"`;
+    const today = S.date === TODAY;
+    const lane = r => segments(r).map(x => {
+      if (x.kind === 'gone') return `<div class="at gone" ${at(x.s, x.e)}>Прошло</div>`;
+      if (x.kind === 'free') return steps(x.s, x.e - 30).map(t => `<button class="at slot" ${at(t, t + 30)} data-act="pick" data-t="${t}" data-room="${r}" data-k="s-${r}-${t}" aria-pressed="${!!f && f.room === r && t >= f.start && t < f.end}" aria-label="${r}, ${span(t, t + 30)}, свободно">+</button>`).join('');
+      const [el, a] = bookAttrs(x.b);
+      return `<${el} class="at bk ${status(x.b)} ${x.e - x.s === 30 ? 'short' : ''} ${f?.id === x.b.id ? 'sel' : ''}" ${at(x.s, x.e)} ${a} title="${esc(x.b.title)}"><span class="time">${hm(x.s)}–<wbr>${hm(x.e)}</span><span class="name">${esc(x.b.title)}</span>${x.e - x.s === 30 && !isLive(x.b) ? `<span class="vh">${statusTag(x.b)}</span>` : statusTag(x.b)}</${el}>`;
+    }).join('') + (f?.room === r && f.end > f.start ? `<div class="at pick ${problem(f) ? 'bad' : ''}" ${at(f.start, f.end)}><span>Ваш выбор</span></div>` : '') + (today ? `<i class="mark" style="--p:${pct}"></i>` : '');
+    const body = () => `${pastNote()}${emptyNote(rooms)}<div class="board">
+      <div class="roomrow axis"><h3 aria-hidden="true"></h3><div class="lane">${steps(OPEN, CLOSE - 60).filter(t => t % 60 === 0 && !(today && Math.abs(t - NOW) < 20)).map(t => `<span class="at hour" ${at(t, t + 60)}>${hm(t)}</span>`).join('')}${today ? `<span class="mark" style="--p:${pct}"><span class="tag now"><span class="vh">Сейчас </span>${hm(NOW)}</span></span>` : ''}</div></div>
+      ${rooms.map(r => `<section class="roomrow" aria-label="${r}"><h3>${r}</h3><div class="lane">${lane(r)}</div></section>`).join('')}</div>
+      ${f ? `<div class="dock">${form()}</div>` : S.date < TODAY ? '' : '<p class="hint hintline">Нажмите начало, затем последнюю ячейку брони. Не дольше 2 часов.</p>'}`;
+    return `${top_()}<div class="controls">${officeField()}${dateField()}</div>${heading()}${gate(body)}`;
+  },
+};
+
+function render(focus) {
+  const k = focus ?? document.activeElement?.dataset?.k;
+  $('#app').className = `app ${S.v}`;
+  $('#app').innerHTML = VIEWS[S.v]();
+  document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.v));
+  if (k) (document.querySelector(`[data-k="${k}"]`) ?? (focus && $('[data-k=day]')))?.focus();
+}
+function toast(t) { $('#toast').textContent = t; clearTimeout(toast.id); toast.id = setTimeout(() => $('#toast').textContent = '', 3500); }
+function openForm(f, back) { S.form = { id: null, title: '', ...f }; S.back = back; }
+function askDelete(id) {
+  const b = data.find(x => x.id === id);
+  $('#del').innerHTML = `<h2 id="del-h">Удалить бронь?</h2><p>«${esc(b.title)}», ${dayName()}, ${span(b.start, b.end)}. Вернуть её будет нельзя.</p>
+    <div class="acts"><button class="btn" data-act="keep" autofocus>Оставить</button><button class="btn danger" data-act="drop" data-id="${id}">Удалить</button></div>`;
+  $('#del').showModal();
+}
+function scene(v, name) {
+  $('#del').close(); data = structuredClone(SEED);
+  S = { v, view: name, office: 0, room: 0, date: TODAY, form: null };
+  const draft = { title: 'Планирование квартала', room: 'Фонарь', start: 990, end: 1050 };
+  if (name === 'empty') data = [];
+  if (['create', 'busy', 'conflict', 'network'].includes(name)) openForm(draft);
+  if (name === 'busy') S.form.busy = true;
+  if (name === 'conflict') { data.push({ ...bk(99, 'Фонарь', 990, 1020, 'Встреча с отделом продаж'), fresh: true }); S.form.err = 'conflict'; }
+  if (name === 'network') S.form.err = 'network';
+  if (name === 'edit') openForm({ ...data.find(b => b.id === 4) });
+  $('#scene').value = name; history.replaceState(null, '', `#${v}/${name}`);
+  render(); $('.inrow')?.scrollIntoView({ block: 'center' }); if (name === 'delete') askDelete(4);
+}
+
+const ACT = {
+  shift: d => { const x = new Date(S.date); x.setUTCDate(x.getUTCDate() + +d.d); S.date = x.toISOString().slice(0, 10); render(); },
+  today: () => { S.date = TODAY; render(); },
+  reload: () => { S.view = 'loading'; render(); setTimeout(() => { S.view = 'day'; render('day'); }, 700); },
+  room: d => { S.room = +d.i; if (S.form?.id) S.form = null; if (S.form) S.form.room = room(); render(); },
+  new: d => { const t = +d.t; openForm({ room: d.room, start: t, end: t + (t + 60 <= CLOSE && !clash(d.room, t, t + 60) ? 60 : 30) }, d.k); render('f-title'); },
+  pick: d => {
+    const t = +d.t, f = S.form;
+    const extend = f && f.room === d.room && f.end - f.start === 30 && t > f.start && t + 30 - f.start <= 120 && !clash(f.room, f.start, t + 30, f.id);
+    if (extend) f.end = t + 30; else if (f) Object.assign(f, { room: d.room, start: t, end: t + 30, err: null }); else openForm({ room: d.room, start: t, end: t + 30 }, d.k);
+    render();
+  },
+  edit: d => { openForm({ ...data.find(b => b.id === +d.id) }, d.k); render('f-title'); },
+  close: () => { S.form = null; render(S.back ?? 'day'); },
+  ask: d => askDelete(+d.id),
+  keep: () => $('#del').close(),
+  drop: d => { data = data.filter(b => b.id !== +d.id); S.form = null; $('#del').close(); render('day'); toast('Бронь удалена'); },
+};
+document.addEventListener('click', e => {
+  const v = e.target.closest('[data-v]'), a = e.target.closest('[data-act]');
+  if (v) scene(v.dataset.v, $('#scene').value); else if (a) ACT[a.dataset.act](a.dataset);
+});
+document.addEventListener('input', e => { if (e.target.id === 'f-title') S.form.title = e.target.value; });
+document.addEventListener('change', e => {
+  const t = e.target, f = S.form;
+  if (t.id === 'scene') return scene(S.v, t.value);
+  if (t.id === 'office') { S.office = +t.value; S.room = 0; S.form = null; }
+  else if (t.id === 'room') ACT.room({ i: t.value });
+  else if ('date' in t.dataset) { if (t.value) S.date = t.value; if (f) f.err = null; }
+  else if (t.dataset.f === 'room') { f.room = t.value; f.err = null; }
+  else if (t.dataset.f) {
+    const len = f.end - f.start; f[t.dataset.f] = +t.value; f.err = null;
+    if (t.dataset.f === 'start') f.end = Math.min(f.start + (len > 0 ? len : 30), CLOSE);
+    if (t.dataset.f === 'start' && S.v !== 'C' && clash(f.room, f.start, f.end, f.id)) f.end = f.start + 30;
+  } else return;
+  render();
+});
+document.addEventListener('submit', e => {
+  e.preventDefault(); const f = S.form, n = f.title.trim().length;
+  f.titleErr = n < 2 || n > 100; f.tried = true; f.err = f.err === 'conflict' && clash(f.room, f.start, f.end, f.id) ? 'conflict' : null;
+  if (f.titleErr) return render('f-title');
+  if (problem(f)) return render('f-start');
+  f.busy = true; render();
+  setTimeout(() => {
+    if (S.form !== f) return;
+    data = data.filter(b => b.id !== f.id).concat(bk(f.id ?? Date.now(), f.room, f.start, f.end, f.title.trim(), S.date));
+    S.form = null; render('day'); toast(f.id ? 'Изменения сохранены' : 'Бронь создана');
+  }, 700);
+});
+function fromHash() { const [v, n] = location.hash.slice(1).split('/'); scene(VIEWS[v] ? v : 'A', [...$('#scene').options].some(o => o.value === n) ? n : 'day'); }
+addEventListener('hashchange', fromHash); fromHash();
+</script>
+</body>
+</html>

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Макет: бронирование переговорных, шкала дня</title>
+<style>
+:root {
+  --ground: #eef3f5; --surface: #fff; --ink: #15303a; --muted: #48606a; --line: #c3d0d5; --edge: #6f8790; --locked: #e3eaed;
+  --petrol: #0b5c73; --petrol-tint: #d5e8ee; --saffron: #f2b632; --saffron-tint: #fff1c9;
+  --red: #a3262a; --red-tint: #fbe6e5;
+  --hatch: repeating-linear-gradient(135deg, #e6ecee 0 6px, #dbe3e6 6px 8px);
+  --sign: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3, .time { font-family: var(--sign); font-weight: 600; line-height: 1.15; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--petrol); outline-offset: 2px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Mockup switcher, not part of the app */
+.kit { background: var(--ink); color: #fff; padding: 10px 16px; font-size: 14px; }
+.kit :focus-visible { outline-color: var(--saffron); }
+.kit label { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.kit select { width: auto; max-width: 100%; min-height: 40px; background: transparent; color: #fff; border-color: #8fa6af; }
+.kit option, .kit optgroup { color: var(--ink); background: #fff; }
+
+.app { max-width: 1080px; margin: 0 auto; padding: 20px 16px; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; margin-bottom: 16px; }
+.top h1 { font-size: 22px; }
+.clock, .hint { color: var(--muted); font-size: 14px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; margin-bottom: 20px; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field > label, .pair label, .legend { font-size: 14px; color: var(--muted); }
+input, select { width: 100%; min-height: 44px; padding: 0 10px; background: var(--surface); border: 1px solid var(--edge); border-radius: 4px; }
+[aria-invalid=true] { border: 2px solid var(--red); }
+.daynav { display: flex; gap: 6px; }
+.daynav input { width: 150px; }
+.btn { min-height: 44px; padding: 0 16px; border: 1px solid var(--edge); border-radius: 4px; background: var(--surface); cursor: pointer; }
+.btn:hover { border-color: var(--ink); }
+.btn.main { background: var(--petrol); border-color: var(--petrol); color: #fff; font-weight: 600; }
+.btn.main:hover { background: #084759; }
+.btn.danger { color: var(--red); border-color: var(--red); }
+.plates { display: flex; gap: 8px; }
+.plate { font-family: var(--sign); font-size: 18px; min-height: 44px; padding: 0 18px; background: var(--surface); border: 1px solid var(--edge); border-radius: 4px; cursor: pointer; }
+.plate[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: inset 0 -4px var(--saffron); }
+:is(input, select, .btn, .plate):disabled, .btn[aria-disabled=true]:not(.main) { background: var(--locked); border-color: var(--line); color: var(--muted); opacity: 1; cursor: not-allowed; }
+.plate[aria-pressed=true]:disabled { background: var(--muted); color: #fff; }
+.btn.main[aria-disabled=true] { background: var(--muted); border-color: var(--muted); cursor: progress; }
+
+.day { font-size: 28px; margin-bottom: 14px; }
+.day::first-letter { text-transform: uppercase; }
+.note { padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; margin-bottom: 14px; }
+.form .note { margin: 0; background: var(--petrol-tint); border-color: var(--petrol); }
+.note strong, .fail strong { display: block; }
+.fail { padding: 12px 14px; background: var(--red-tint); border-left: 6px solid var(--red); border-radius: 4px; }
+.fail .btn { margin-top: 10px; }
+.err { color: var(--red); font-size: 14px; }
+.skel { display: grid; gap: 10px; margin-top: 12px; }
+.skel i { height: 52px; border-radius: 4px; background: #d6e0e4; }
+.skel i:nth-child(2) { height: 88px; }
+@media (prefers-reduced-motion: no-preference) { .skel i { animation: pulse 1.4s ease-in-out infinite alternate; } }
+@keyframes pulse { to { opacity: .45; } }
+
+/* The panel is first in the DOM. The grid puts it on the right on wide screens. */
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px; min-width: 0; }
+.form { display: grid; gap: 14px; }
+.form h3 { font-size: 20px; }
+.form > div:empty, .field > p:empty { display: none; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.acts .danger { margin-left: auto; }
+.form .acts .btn { padding: 0 12px; }
+
+.scale { display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-template-rows: repeat(18, minmax(44px, auto)) 20px; padding-top: 10px; }
+.scale.picking { grid-template-columns: 56px minmax(0, 1fr) 28px; }
+.hour { grid-column: 1; transform: translateY(-9px); font-family: var(--sign); color: var(--muted); }
+.slot, .gone, .bk { grid-column: 2; }
+.slot { border: 0; border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; text-align: left; padding: 0 12px; display: flex; justify-content: space-between; align-items: center; }
+.slot b { font-weight: 400; font-size: 20px; }
+.slot:hover { background: #e3f0f4; color: var(--ink); }
+.slot[aria-disabled=true] { cursor: not-allowed; }
+.slot:focus-visible, .bk:focus-visible { outline-offset: -3px; }
+.gone { background: var(--hatch); color: var(--muted); font-size: 13px; padding: 4px 12px; border-top: 1px solid var(--line); }
+.bk { margin: 1px 0; padding: 9px 12px; border: 0; border-left: 6px solid var(--petrol); border-radius: 4px; background: var(--petrol-tint); min-width: 0; text-align: left; display: flex; flex-wrap: wrap; gap: 2px 10px; align-content: flex-start; align-items: baseline; }
+button.bk { cursor: pointer; }
+button.bk:hover { background: #c1dce5; }
+.bk.past { border-color: var(--edge); background: var(--hatch); color: var(--muted); }
+.bk.live { border-color: var(--saffron); background: var(--saffron-tint); }
+.bk.live > * { position: relative; z-index: 3; background: var(--saffron-tint); } /* text stays readable over the now line */
+.bk.sel { outline: 2px dashed var(--ink); outline-offset: -2px; }
+.bk .name { font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.tag { font-size: 13px; line-height: 1.3; padding: 1px 6px; border-radius: 3px; background: var(--surface); color: var(--ink); }
+.tag.now, .bk.live > .tag { background: var(--saffron); font-weight: 600; }
+.pick { grid-column: 3; margin-left: 6px; border: 3px dashed var(--petrol); border-radius: 4px; font-size: 13px; }
+.pick.bad { border-color: var(--red); }
+.pick span { display: inline-block; background: var(--petrol); color: #fff; padding: 1px 6px; }
+.pick.bad span { background: var(--red); }
+.nowline { grid-column: 1 / -1; position: relative; pointer-events: none; z-index: 2; } /* sits in its own 30-minute row */
+.nowline i { position: absolute; left: 0; right: 0; top: var(--p); border-top: 2px solid var(--ink); }
+.nowline .tag { position: absolute; left: 0; top: var(--p); transform: translateY(-50%); font-family: var(--sign); font-size: 15px; }
+
+@media (min-width: 800px) {
+  .split { grid-template-columns: minmax(0, 1fr) 350px; gap: 28px; }
+  .panel { grid-area: 1 / 2; position: sticky; top: 16px; padding: 20px; }
+  .day-view { grid-area: 1 / 1; min-width: 0; }
+}
+@media (min-width: 1000px) { .scale.picking { grid-template-columns: 56px minmax(0, 1fr) 130px; } .pick { margin-left: 8px; } }
+@media (max-width: 999px) { .pick span { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 799px) { .bk.short .done { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); } }
+
+dialog { border: 0; border-radius: 6px; padding: 24px; max-width: 420px; width: calc(100% - 32px); color: var(--ink); }
+dialog::backdrop { background: rgb(21 48 58 / .6); }
+dialog h2 { font-size: 22px; margin-bottom: 8px; }
+dialog .fail, dialog .acts { margin-top: 16px; }
+#toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 4px; z-index: 9; }
+#toast:empty { display: none; }
+
+/* Dev/QA panel: dev build only, last on the page, in normal flow */
+.dev { max-width: 1048px; margin: 12px auto 40px; border: 1px dashed var(--edge); border-radius: 4px; font-size: 14px; }
+.dev summary { padding: 11px 14px; min-height: 44px; cursor: pointer; }
+.dev > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 16px; align-items: end; padding: 4px 14px 14px; }
+@media (max-width: 1080px) { .dev { margin-inline: 16px; } }
+</style>
+</head>
+<body>
+<div class="kit" role="region" aria-label="Переключатель макета">
+  <label>Макет, состояние:
+    <select id="scene">
+      <optgroup label="День">
+        <option value="day">Обычный день</option><option value="empty">Броней нет</option><option value="past">Прошедшая дата</option>
+        <option value="late">Свободного времени нет</option><option value="long">Длинное название</option>
+      </optgroup>
+      <optgroup label="Загрузка">
+        <option value="loading">Загрузка броней</option><option value="error">Ошибка загрузки броней</option>
+        <option value="loading-form">Загрузка броней, форма открыта</option><option value="error-form">Ошибка загрузки, форма открыта</option>
+        <option value="offices-loading">Загрузка офисов</option><option value="offices-error">Ошибка загрузки офисов</option>
+      </optgroup>
+      <optgroup label="Форма">
+        <option value="create">Создание, 1 час по умолчанию</option><option value="half">Создание, час не помещается</option>
+        <option value="edit">Редактирование</option><option value="invalid">Ошибки в полях</option>
+        <option value="past-date">Ошибка: прошедшая дата</option><option value="busy">Отправка</option>
+        <option value="conflict">409: занято, список обновлён</option><option value="conflict-stale">409: список не обновился</option>
+        <option value="validation">422: данные не приняты</option><option value="readonly">422: бронь уже началась</option>
+        <option value="notfound">404: брони больше нет</option><option value="server">500: ошибка сервера</option>
+        <option value="network">Нет сети</option><option value="restored">Черновик восстановлен</option>
+      </optgroup>
+      <optgroup label="Удаление">
+        <option value="delete">Подтверждение</option><option value="delete-busy">Удаляем</option><option value="delete-fail">Не удалось удалить</option>
+      </optgroup>
+    </select>
+  </label>
+</div>
+<main id="app" class="app"></main>
+<details class="dev">
+  <summary>Панель разработчика и QA</summary>
+  <div>
+    <div class="field"><label for="d-next">Ответ на сохранение или удаление</label><select id="d-next">
+      <option value="">Обычный</option><option value="CONFLICT">409, время заняли</option><option value="INTERNAL">500, ошибка сервера</option><option value="NETWORK">Нет сети</option></select></div>
+    <div class="field"><label for="d-delay">Задержка ответа</label><select id="d-delay"><option value="400">400 мс</option><option value="3000">3 с</option></select></div>
+    <div class="field"><label for="d-now">Сейчас, время офиса</label><input id="d-now" type="datetime-local"></div>
+    <button class="btn" id="d-apply">Установить время</button>
+    <button class="btn" id="d-reset">Сбросить данные</button>
+  </div>
+</details>
+<dialog id="del" aria-labelledby="del-h"></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+// Mockup only: fake data and fake server. A link opens a state directly: #conflict
+const OPEN = 540, CLOSE = 1080, DATE0 = '2026-12-23', NOW0 = 850;
+const OFFICES = [{ name: 'Маяк', rooms: ['Фонарь', 'Линза'] }, { name: 'Причал', rooms: ['Якорь'] }];
+const bk = (id, room, start, end, title, date = DATE0) => ({ id, room, start, end, title, date });
+const SEED = [
+  bk(1, 'Фонарь', 570, 600, 'Планёрка поддержки'), bk(2, 'Фонарь', 630, 720, 'Разбор макетов'),
+  bk(3, 'Фонарь', 810, 870, 'Ретроспектива'), bk(4, 'Фонарь', 900, 960, 'Собеседование, аналитик'),
+  bk(5, 'Фонарь', 960, 990, 'Созвон с подрядчиком'), bk(6, 'Линза', 660, 720, 'Сверка бюджета'),
+  bk(7, 'Линза', 870, 960, 'Обучение новичков'),
+  bk(8, 'Линза', 1020, 1050, 'Согласование договора аренды и плана переезда на второй этаж вместе с юристами и службой охраны'),
+  bk(9, 'Якорь', 720, 780, 'Приёмка поставки'), bk(10, 'Якорь', 930, 990, 'Демо команды'),
+  bk(11, 'Фонарь', 600, 690, 'Итоги недели', '2026-12-22'),
+];
+let data, S, TODAY, NOW, run = 0, typing = null;
+const $ = q => document.querySelector(q);
+const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const hm = m => `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const span = (s, e) => `${hm(s)}–${hm(e)}`;
+const dur = m => [m >= 60 && `${m / 60 | 0} ч`, m % 60 && `${m % 60} мин`].filter(Boolean).join(' ');
+const steps = (a, b) => { const r = []; for (let t = a; t <= b; t += 30) r.push(t); return r; };
+const dayName = d => new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(d));
+const shift = (d, n) => { const x = new Date(d); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+
+const view = () => S.form ?? S; // the scale follows the date and the room of an open form
+const list = ({ room, date } = view()) => data.filter(b => b.room === room && b.date === date).sort((a, b) => a.start - b.start);
+const slotPast = (date, t) => date < TODAY || (date === TODAY && t < NOW);   // a start equal to now is still valid (D8)
+const isLive = b => b.date === TODAY && b.start <= NOW && NOW < b.end;
+const readOnly = b => b.date < TODAY || (b.date === TODAY && b.start <= NOW); // from the exact start minute (D34)
+const clash = (f, s = f.start, e = f.end) => list(f).find(b => b.id !== f.id && s < b.end && e > b.start);
+const fit = (f, start, len) => { let e = Math.min(start + len, CLOSE); while (e > start + 30 && clash(f, start, e)) e -= 30; return e; };
+
+function segments() { // bookings, free runs and past runs, in order
+  const out = [], bs = list(), { date } = view(); let t = OPEN;
+  while (t < CLOSE) {
+    const b = bs.find(x => x.start === t);
+    if (b) { out.push({ kind: 'book', s: t, e: b.end, b }); t = b.end; continue; }
+    const kind = slotPast(date, t) ? 'gone' : 'free', last = out.at(-1);
+    if (last?.kind === kind) last.e = t + 30; else out.push({ kind, s: t, e: t + 30 });
+    t += 30;
+  }
+  return out;
+}
+
+/* Form */
+const ERRORS = { // own text for each API code (D38)
+  VALIDATION: ['Бронь не сохранена', 'Сервер не принял данные. Проверьте название, дату и время.'],
+  READ_ONLY: ['Бронь уже началась', 'Изменить или удалить её нельзя.'],
+  NOT_FOUND: ['Этой брони больше нет', 'Её удалили, пока вы меняли данные. Введённое осталось в форме.'],
+  INTERNAL: ['Бронь не сохранена', 'На сервере произошла ошибка. Данные остались в форме, отправьте их ещё раз.'],
+  NETWORK: ['Нет связи с сервером, бронь не сохранена', 'Черновик сохранён. Проверьте соединение и отправьте ещё раз.'],
+};
+function banner(f) {
+  if (f.restored) return '<div class="note" role="status"><strong>Черновик восстановлен</strong>Бронь ещё не сохранена. Проверьте данные и отправьте их.</div>';
+  if (!f.err) return '';
+  let [head, text] = ERRORS[f.err] ?? [];
+  if (f.err === 'CONFLICT') {
+    const c = clash(f);
+    head = 'Это время уже занято. Выберите другое.';
+    text = `${c ? `Его занимает «${esc(c.title)}», ${span(c.start, c.end)}. ` : ''}${f.fresh ? 'Расписание обновлено. ' : ''}Остальные данные остались в форме.`;
+  }
+  return `<div class="fail" role="alert" tabindex="-1" id="banner" data-k="banner"><strong>${head}</strong>${text}</div>`;
+}
+function timeOptions(f, which) {
+  const start = which === 'start', v = f[which];
+  const ts = start ? steps(OPEN, CLOSE - 30) : steps(f.start + 30, Math.min(f.start + 120, CLOSE));
+  return ts.map(t => {
+    const why = start && slotPast(f.date, t) ? 'прошло' : (start ? clash(f, t, t + 30) : clash(f, f.start, t)) ? 'занято' : '';
+    return `<option value="${t}" ${t === v ? 'selected' : ''} ${why ? 'disabled' : ''}>${hm(t)}${why ? ` (${why})` : ''}</option>`;
+  }).join('');
+}
+function form() {
+  const f = S.form, off = f.busy ? 'disabled' : '', aria = f.busy ? 'aria-disabled="true"' : '';
+  const bad = (on, id) => on ? `aria-invalid="true" aria-describedby="${id}"` : '';
+  const badTime = f.timeErr ? bad(true, 'e-time') : bad(f.err === 'CONFLICT', 'banner');
+  const sel = (k, label) => `<div class="field"><label for="f-${k}">${label}</label><select id="f-${k}" data-k="f-${k}" ${off} ${badTime}>${timeOptions(f, k)}</select></div>`;
+  return `<form class="form" novalidate aria-labelledby="form-h">
+    <h3 id="form-h">${f.id ? 'Изменить бронь' : 'Новая бронь'}</h3>
+    <div>${banner(f)}</div>
+    <div class="field"><label for="f-title">Название</label><input id="f-title" data-k="f-title" value="${esc(f.title)}" required autocomplete="off" ${off} ${bad(f.titleErr, 'e-title')}><p class="err" id="e-title">${f.titleErr ?? ''}</p></div>
+    <div class="field"><label for="f-room">Комната</label><select id="f-room" data-k="f-room" aria-describedby="f-office" ${off}>${OFFICES[S.office].rooms.map(r => `<option ${r === f.room ? 'selected' : ''}>${r}</option>`).join('')}</select><p class="hint" id="f-office">Офис «${OFFICES[S.office].name}»</p></div>
+    <div class="field"><label for="f-date">Дата</label><input type="date" id="f-date" data-k="f-date" data-date min="${TODAY}" value="${f.date}" required ${off} ${bad(f.dateErr, 'e-date')}><p class="err" id="e-date">${f.dateErr ?? ''}</p></div>
+    <div class="field"><div class="pair">${sel('start', 'Начало')}${sel('end', 'Конец')}</div><p class="err" id="e-time">${esc(f.timeErr ?? '')}</p></div>
+    <div class="acts"><button class="btn main" data-k="f-save" ${aria}>${f.busy ? 'Сохраняем…' : f.id ? 'Сохранить' : 'Забронировать'}</button>
+      <button type="button" class="btn" data-act="close" data-k="f-close" ${aria}>Закрыть</button>
+      ${f.id ? `<button type="button" class="btn danger" data-act="ask" data-id="${f.id}" data-k="f-del" ${aria}>Удалить</button>` : ''}</div>
+    <p class="hint">Чтобы перейти к другому офису или другой брони, закройте форму.</p>
+  </form>`;
+}
+
+/* Day view */
+function scale() {
+  if (S.list === 'loading') return '<div aria-busy="true"><p role="status">Загружаем брони…</p><div class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>';
+  if (S.list === 'error') return '<div class="fail" role="alert"><strong>Не удалось загрузить брони</strong>Проверьте соединение и попробуйте ещё раз.<br><button class="btn" data-act="reload" data-k="reload">Повторить</button></div>';
+  const f = S.form, { date } = view(), at = (s, e) => `grid-row:${(s - OPEN) / 30 + 1}/${(e - OPEN) / 30 + 1}`;
+  const nowOn = date === TODAY && NOW >= OPEN && NOW < CLOSE, row = NOW - NOW % 30;
+  const note = date < TODAY ? 'Эта дата прошла. Брони можно только смотреть.' : list().length ? '' : 'Броней пока нет. Выберите свободное время, чтобы забронировать.';
+  return `${note ? `<p class="note">${note}</p>` : ''}<div class="scale ${f ? 'picking' : ''}">
+    ${steps(OPEN, CLOSE).filter(t => t % 60 === 0 && !(nowOn && Math.abs(t - NOW) < 20)).map(t => `<span class="hour" aria-hidden="true" style="${at(t, t + 30)}">${hm(t)}</span>`).join('')}
+    ${segments().map(({ kind, s, e, b }) => {
+      if (kind === 'gone') return `<div class="gone" style="${at(s, e)}">Прошло</div>`;
+      if (kind === 'free') return steps(s, e - 30).map(t => `<button class="slot" style="${at(t, t + 30)}" data-act="slot" data-t="${t}" data-k="s-${t}" ${f?.busy ? 'aria-disabled="true"' : ''} aria-label="${f ? 'Выбрать начало' : 'Забронировать с'} ${hm(t)}"><span>${t === s ? `Свободно, ${dur(e - s)}` : ''}</span><b aria-hidden="true">+</b></button>`).join('');
+      const el = readOnly(b) || f ? 'div' : 'button';
+      const tag = isLive(b) ? '<span class="tag">Идёт сейчас</span>' : readOnly(b) ? '<span class="tag done">Завершена</span>' : '';
+      return `<${el} class="bk ${isLive(b) ? 'live' : readOnly(b) ? 'past' : ''} ${e - s === 30 ? 'short' : ''} ${f?.id === b.id ? 'sel' : ''}" style="${at(s, e)}" ${el === 'button' ? `data-act="edit" data-id="${b.id}" data-k="b-${b.id}" aria-label="Изменить: ${esc(b.title)}, ${span(s, e)}"` : ''}><span class="time">${span(s, e)}</span><span class="name">${esc(b.title)}</span>${tag}</${el}>`;
+    }).join('')}
+    ${f ? `<div class="pick ${f.timeErr || f.err === 'CONFLICT' ? 'bad' : ''}" style="${at(f.start, f.end)}"><span>Ваш выбор</span></div>` : ''}
+    ${nowOn ? `<div class="nowline" style="${at(row, row + 30)};--p:${(NOW - row) / 30 * 100}%"><i></i><span class="tag now"><span class="vh">Сейчас </span>${hm(NOW)}</span></div>` : ''}</div>`;
+}
+function idle() {
+  if (S.date < TODAY) return '<p>Выберите сегодня или дату позже, чтобы забронировать.</p>';
+  const free = segments().find(x => x.kind === 'free');
+  return free ? `<div class="form"><p>Нажмите свободное время на шкале или начните с ближайшего: ${hm(free.s)}.</p><button class="btn main" data-act="slot" data-t="${free.s}" data-k="new">Забронировать</button></div>`
+    : '<p>Свободного времени в этот день нет. Выберите другую дату или комнату.</p>';
+}
+function app() {
+  const head = `<div class="top"><h1 tabindex="-1" data-k="h1">Переговорные</h1>${S.offices === 'ok' ? `<p class="clock">Время офиса ${hm(NOW)}, UTC+4</p>` : ''}</div>`;
+  if (S.offices === 'loading') return `${head}<div aria-busy="true"><p role="status">Загружаем офисы…</p><div class="skel" aria-hidden="true"><i></i><i></i></div></div>`;
+  if (S.offices === 'error') return `${head}<div class="fail" role="alert"><strong>Не удалось загрузить офисы</strong>Без них нельзя показать расписание. Проверьте соединение и попробуйте ещё раз.<br><button class="btn" data-act="reoffice" data-k="reoffice">Повторить</button></div>`;
+  const f = S.form, v = view(), off = f ? 'disabled' : '';
+  return `${head}<div class="controls">
+      <div class="field"><label for="office">Офис</label><select id="office" data-k="office" ${off}>${OFFICES.map((o, i) => `<option value="${i}" ${i === S.office ? 'selected' : ''}>${o.name}</option>`).join('')}</select></div>
+      <div class="field"><span class="legend" id="rl">Комната</span><div class="plates" role="group" aria-labelledby="rl">${OFFICES[S.office].rooms.map(n => `<button class="plate" aria-pressed="${n === v.room}" data-act="room" data-room="${n}" data-k="r-${n}" ${off}>${n}</button>`).join('')}</div></div>
+      <div class="field"><label for="date">Дата</label><div class="daynav">
+        <button class="btn" data-act="shift" data-d="-1" data-k="prev" aria-label="Предыдущий день" ${off}>‹</button>
+        <input type="date" id="date" data-k="date" data-date value="${v.date}" ${off}>
+        <button class="btn" data-act="shift" data-d="1" data-k="next" aria-label="Следующий день" ${off}>›</button>
+        <button class="btn" data-act="today" data-k="today" ${off}>Сегодня</button></div></div></div>
+    <h2 class="day" tabindex="-1" data-k="day">${dayName(v.date)}</h2>
+    <div class="split"><aside class="panel" aria-label="Бронь" ${f || S.list === 'ok' ? '' : 'hidden'}>${f ? form() : S.list === 'ok' ? idle() : ''}</aside>
+      <section class="day-view" aria-label="Расписание, ${v.room}" aria-busy="${!!S.refetch}">${scale()}</section></div>`;
+}
+
+/* Patch the live DOM and keep its nodes, as React does: a blur that re-renders must not swallow the next click */
+function morph(a, b) {
+  if (a.nodeName !== b.nodeName || a.dataset?.k !== b.dataset?.k) return a.replaceWith(b);
+  if (a.nodeType !== 1) { if (a.data !== b.data) a.data = b.data; return; }
+  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name)) a.removeAttribute(name);
+  for (const { name, value } of b.attributes) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
+  const value = b.value, x = [...a.childNodes], y = [...b.childNodes];
+  y.forEach((n, i) => x[i] ? morph(x[i], n) : a.append(n));
+  x.slice(y.length).forEach(n => n.remove());
+  if (/^(INPUT|SELECT)$/.test(a.nodeName) && a !== typing && a.value !== value) a.value = value;
+}
+function render(focus) {
+  const k = focus ?? ($('#app').contains(document.activeElement) ? document.activeElement.dataset.k : null);
+  const next = $('#app').cloneNode(false); next.innerHTML = app(); morph($('#app'), next);
+  if (k && (focus || document.activeElement?.dataset.k !== k)) (document.querySelector(`[data-k="${k}"]:not(:disabled)`) ?? $('[data-k=day]') ?? $('[data-k=h1]'))?.focus();
+}
+function dialog(focus) {
+  const d = S.del, b = data.find(x => x.id === d.id), aria = d.busy ? 'aria-disabled="true"' : '';
+  $('#del').innerHTML = `<h2 id="del-h">Удалить бронь?</h2><p>«${esc(b.title)}», ${dayName(b.date)}, ${span(b.start, b.end)}. Вернуть её будет нельзя.</p>
+    ${d.err ? `<div class="fail" role="alert" tabindex="-1" data-k="del-err"><strong>Не удалось удалить бронь</strong>${d.err === 'NETWORK' ? 'Нет связи с сервером.' : 'На сервере произошла ошибка.'} Бронь осталась в расписании, попробуйте ещё раз.</div>` : ''}
+    <div class="acts"><button class="btn" data-act="keep" data-k="keep" ${aria}>Оставить</button><button class="btn danger" data-act="drop" data-k="drop" ${aria}>${d.busy ? 'Удаляем…' : 'Удалить'}</button></div>`;
+  if (!$('#del').open) $('#del').showModal();
+  $(`#del [data-k="${focus}"]`).focus();
+}
+function toast(t) { $('#toast').textContent = t; clearTimeout(toast.id); toast.id = setTimeout(() => $('#toast').textContent = '', 3500); }
+
+/* Fake server */
+const later = fn => { const r = run; setTimeout(() => r === run && fn(), +$('#d-delay').value); };
+const refetch = change => { S.refetch = true; later(() => { S.refetch = false; change?.(); render(); }); };
+const nextAnswer = () => { const v = $('#d-next').value; $('#d-next').value = ''; return v; };
+const DRAFT = 'room-booking-mockup-draft';
+const rival = f => bk(99, f.room, f.start, f.start + 30, 'Встреча с отделом продаж', f.date);
+function keepDraft({ id, title, room, date, start, end }) { sessionStorage.setItem(DRAFT, JSON.stringify({ office: S.office, form: { id, title, room, date, start, end } })); }
+const dropDraft = () => sessionStorage.removeItem(DRAFT);
+
+function openForm(f, back) { S.form = { id: null, title: '', room: S.room, date: S.date, ...f }; S.back = back; }
+function check(f) { // sets the field errors, returns the first bad field
+  const n = f.title.trim().length;
+  f.titleErr = n < 2 ? 'Введите название: от 2 до 100 символов.' : n > 100 ? `Название длиннее 100 символов, сейчас ${n}. Сократите его.` : null;
+  f.dateErr = f.date < TODAY ? 'Эта дата прошла. Выберите сегодня или позже.' : null;
+  const c = clash(f);
+  f.timeErr = f.dateErr ? null : slotPast(f.date, f.start) ? 'Это время уже прошло. Выберите другое.' : c ? `Пересекается с бронью «${c.title}», ${span(c.start, c.end)}.` : null;
+  return f.titleErr ? 'f-title' : f.dateErr ? 'f-date' : f.timeErr ? 'f-start' : null;
+}
+function save() {
+  const f = S.form; if (f.busy) return;
+  Object.assign(f, { err: null, fresh: false, restored: false });
+  const bad = check(f); if (bad) return render(bad);
+  f.busy = true; render('f-save');
+  later(() => {
+    f.busy = false; f.err = nextAnswer() || null;
+    if (f.err === 'NETWORK') { keepDraft(f); refetch(); }
+    if (f.err === 'CONFLICT') { const r = rival(f); refetch(() => { data.push(r); f.fresh = true; }); }
+    if (f.err) return render('banner');
+    data = data.filter(b => b.id !== f.id).concat(bk(f.id ?? Date.now(), f.room, f.start, f.end, f.title.trim(), f.date));
+    Object.assign(S, { room: f.room, date: f.date, form: null }); dropDraft(); // the view goes to the new date and room
+    render('day'); toast(f.id ? 'Изменения сохранены' : 'Бронь создана');
+  });
+}
+const ACT = {
+  shift: d => { S.date = shift(S.date, +d.d); render(); },
+  today: () => { S.date = TODAY; render(); },
+  room: d => { S.room = d.room; render(); },
+  reload: () => { S.list = 'loading'; render('day'); later(() => { S.list = 'ok'; if (S.form?.err === 'CONFLICT') S.form.fresh = true; render(); }); },
+  reoffice: () => { S.offices = 'loading'; render('h1'); later(() => { S.offices = 'ok'; render(); }); },
+  slot: d => {
+    const t = +d.t, f = S.form;
+    if (f) { setStart(f, t); return render('f-start'); }
+    openForm({ start: t }, d.k); S.form.end = fit(S.form, t, 60); render('f-title');
+  },
+  edit: d => { openForm({ ...data.find(b => b.id === +d.id) }, d.k); render('f-title'); },
+  close: () => { S.form = null; dropDraft(); render(S.back ?? 'day'); },
+  ask: d => { S.del = { id: +d.id }; dialog('keep'); },
+  keep: () => $('#del').close(),
+  drop: () => {
+    const d = S.del; d.busy = true; d.err = null; dialog('drop');
+    later(() => {
+      const r = nextAnswer(); d.busy = false;
+      if (r && r !== 'CONFLICT') { d.err = r; return dialog('del-err'); }
+      data = data.filter(b => b.id !== d.id); S.form = null; dropDraft(); $('#del').close(); render('day'); toast('Бронь удалена');
+    });
+  },
+};
+const clearTime = f => Object.assign(f, { timeErr: null, err: null, fresh: false });
+function setStart(f, t) { const len = f.end - f.start; f.start = t; f.end = fit(f, t, len); clearTime(f); }
+function applyDate(el) {
+  typing = null;
+  const t = view();
+  if (el.value >= '1000' && el.value !== t.date) { t.date = el.value; if (S.form) { clearTime(t); t.dateErr = null; } render(); } // a half-typed year is 0002
+  else el.value = t.date;
+}
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]');
+  if (a && a.getAttribute('aria-disabled') !== 'true') ACT[a.dataset.act](a.dataset);
+});
+document.addEventListener('submit', e => { e.preventDefault(); save(); });
+document.addEventListener('input', e => {
+  if (e.target.id !== 'f-title') return;
+  S.form.title = e.target.value;
+  if (S.form.titleErr) { S.form.titleErr = null; render(); }
+});
+document.addEventListener('keydown', e => {
+  if (!('date' in e.target.dataset)) return;
+  if (e.key === 'Enter') applyDate(e.target); else if (/^(\d|Arrow(Up|Down)|Backspace|Delete)$/.test(e.key) && !e.altKey) typing = e.target;
+});
+document.addEventListener('focusout', e => { if (e.target === typing) applyDate(e.target); });
+document.addEventListener('change', e => {
+  const t = e.target, f = S.form;
+  if (t.id === 'scene') return scene(t.value);
+  if ('date' in t.dataset) { if (t !== typing) applyDate(t); return; } // picked in the calendar: apply at once
+  if (t.id === 'office') { S.office = +t.value; S.room = OFFICES[S.office].rooms[0]; }
+  else if (t.id === 'f-room') { f.room = t.value; clearTime(f); }
+  else if (t.id === 'f-start') setStart(f, +t.value);
+  else if (t.id === 'f-end') { f.end = +t.value; clearTime(f); }
+  else return;
+  render();
+});
+$('#del').addEventListener('cancel', e => { if (S.del?.busy) e.preventDefault(); });
+$('#d-apply').onclick = () => { const [d, t] = $('#d-now').value.split('T'); if (!t) return; TODAY = d; NOW = t.slice(0, 2) * 60 + +t.slice(3, 5); render(); };
+$('#d-reset').onclick = () => { scene('day'); toast('Данные сброшены'); };
+
+/* Mockup states */
+function scene(name) {
+  run++; dropDraft(); $('#del').close(); typing = null; TODAY = DATE0; NOW = NOW0; data = structuredClone(SEED);
+  S = { office: 0, room: 'Фонарь', date: DATE0, offices: 'ok', list: 'ok', form: null };
+  const draft = (x = {}) => { openForm({ title: 'Планирование квартала', start: 990, end: 1050, ...x }); return S.form; };
+  const edit = (x = {}) => openForm({ ...data.find(b => b.id === 4), ...x });
+  const SCENES = {
+    empty: () => { data = []; }, past: () => { S.date = shift(DATE0, -1); }, late: () => { NOW = 1051; }, long: () => { S.room = 'Линза'; },
+    loading: () => { S.list = 'loading'; }, error: () => { S.list = 'error'; },
+    'loading-form': () => { S.list = 'loading'; draft(); }, 'error-form': () => { S.list = 'error'; draft(); },
+    'offices-loading': () => { S.offices = 'loading'; }, 'offices-error': () => { S.offices = 'error'; },
+    create: () => draft({ title: '' }), half: () => { const f = draft({ title: '', start: 870 }); f.end = fit(f, 870, 60); },
+    edit: () => edit(), busy: () => draft({ busy: true }),
+    invalid: () => check(draft({ title: 'А', start: 870, end: 930 })), 'past-date': () => check(draft({ date: shift(DATE0, -1) })),
+    conflict: () => data.push(rival(draft({ err: 'CONFLICT', fresh: true }))),
+    'conflict-stale': () => { draft({ err: 'CONFLICT' }); S.list = 'error'; },
+    validation: () => draft({ err: 'VALIDATION' }), readonly: () => { NOW = 900; edit({ err: 'READ_ONLY' }); },
+    notfound: () => { edit({ err: 'NOT_FOUND' }); data = data.filter(b => b.id !== 4); },
+    server: () => draft({ err: 'INTERNAL' }), network: () => keepDraft(draft({ err: 'NETWORK' })),
+    restored: () => draft({ restored: true }),
+  };
+  SCENES[name.startsWith('delete') ? 'edit' : name]?.();
+  $('#scene').value = name; history.replaceState(null, '', '#' + name);
+  $('#d-now').value = `${TODAY}T${hm(NOW)}`;
+  render();
+  if (name.startsWith('delete')) { S.del = { id: 4, busy: name === 'delete-busy', err: name === 'delete-fail' && 'INTERNAL' }; dialog(name === 'delete-fail' ? 'del-err' : 'keep'); }
+}
+const fromHash = () => { const n = location.hash.slice(1); scene([...$('#scene').options].some(o => o.value === n) ? n : 'day'); };
+addEventListener('hashchange', fromHash);
+const saved = performance.getEntriesByType('navigation')[0]?.type === 'reload' && sessionStorage.getItem(DRAFT);
+if (saved) { // a real reload after "Нет сети" brings the draft back
+  scene('day'); sessionStorage.setItem(DRAFT, saved);
+  const d = JSON.parse(saved); Object.assign(S, { office: d.office, room: d.form.room, date: d.form.date });
+  openForm({ ...d.form, restored: true }); $('#scene').value = 'restored'; render();
+} else fromHash();
+</script>
+</body>
+</html>
