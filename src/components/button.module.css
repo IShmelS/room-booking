@@ -3,3 +3,7 @@
 .btn:disabled { background: var(--locked); border-color: var(--line); color: var(--muted); cursor: not-allowed; }
 .main { composes: btn; background: var(--petrol); border-color: var(--petrol); color: #fff; font-weight: 600; }
 .main:hover { background: #084759; }
+.btn[aria-disabled='true'] { background: var(--locked); border-color: var(--line); color: var(--muted); cursor: not-allowed; }
+.main[aria-disabled='true'] { background: var(--muted); border-color: var(--muted); color: #fff; cursor: progress; }
+.danger { composes: btn; color: var(--red); border-color: var(--red); }
+.danger:hover { border-color: var(--red); }

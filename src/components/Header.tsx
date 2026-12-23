@@ -1,6 +1,7 @@
 import type { Office } from '../api/types'
 import button from './button.module.css'
 import { DateInput } from './DateInput'
+import fields from './field.module.css'
 import styles from './Header.module.css'
 
 type Props = {
@@ -25,7 +26,7 @@ const shift = (date: string, days: number) => {
 export function Header({ offices, office, roomId, date, today, locked, onOffice, onRoom, onDate }: Props) {
   return (
     <div className={styles.controls}>
-      <div className={styles.field}>
+      <div className={fields.field}>
         <label htmlFor="office">Офис</label>
         <select id="office" value={office.id} disabled={locked} onChange={(e) => onOffice(e.target.value)}>
           {offices.map((o) => (
@@ -35,7 +36,7 @@ export function Header({ offices, office, roomId, date, today, locked, onOffice,
           ))}
         </select>
       </div>
-      <div className={styles.field}>
+      <div className={fields.field}>
         <span className={styles.legend} id="room-label">
           Комната
         </span>
@@ -54,7 +55,7 @@ export function Header({ offices, office, roomId, date, today, locked, onOffice,
           ))}
         </div>
       </div>
-      <div className={styles.field}>
+      <div className={fields.field}>
         <label htmlFor="date">Дата</label>
         <div className={styles.daynav}>
           <button

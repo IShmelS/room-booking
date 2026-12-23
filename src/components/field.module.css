@@ -1,0 +1,6 @@
+.field { display: grid; gap: 4px; min-width: 0; }
+.field label { font-size: 14px; color: var(--muted); }
+.field input, .field select { width: 100%; min-height: 44px; padding: 0 10px; background: var(--surface); border: 1px solid var(--edge); border-radius: 4px; }
+.field input:disabled, .field select:disabled { background: var(--locked); border-color: var(--line); color: var(--muted); opacity: 1; cursor: not-allowed; }
+.field input[aria-invalid='true'], .field select[aria-invalid='true'] { border: 2px solid var(--red); }
+.field p:empty { display: none; }

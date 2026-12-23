@@ -1,6 +1,9 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, type InputHTMLAttributes } from 'react'
 
-type Props = { id: string; value: string; disabled?: boolean; onChange: (date: string) => void }
+type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> & {
+  value: string
+  onChange: (date: string) => void
+}
 
 /** A typed date applies on blur or Enter, a date from the calendar popup at once. */
 export function DateInput({ value, onChange, ...rest }: Props) {
