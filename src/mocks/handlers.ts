@@ -1,23 +1,24 @@
 import { delay, http, HttpResponse } from 'msw'
 import type { ApiError, Booking, CreateBookingBody, Office } from '../api/types'
 import { currentInstant } from '../clock'
-import { endOptions } from '../domain/options'
-import { bookingState, officeNow } from '../domain/time'
+import { endOptions, startOptions } from '../domain/options'
+import { bookingState, officeNow, type Now } from '../domain/time'
 import { validateBooking } from '../domain/validate'
-import { getControls, takeScenario } from './controls'
+import { getControls, resetCount, setControls, takeFailure } from './controls'
 import { loadBookings, officeOf, saveBookings } from './db'
 import { offices } from './seed'
 
 const fail = (status: number, code: ApiError['code']) =>
   HttpResponse.json<ApiError>({ code, message: code }, { status })
 
-/** Takes the one-time scenario and waits. `failure`, if set, is the answer, and the data does not change. */
+/** Takes a one-time failure and waits. A returned answer is final, and the data does not change. */
 async function begin(kind: 'read' | 'write') {
-  const scenario = takeScenario(kind)
+  const scenario = takeFailure(kind)
+  const resets = resetCount
   await delay(getControls().delay)
-  const failure =
-    scenario === 'network' ? HttpResponse.error() : scenario === 500 ? fail(500, 'INTERNAL') : undefined
-  return { failure, conflict: scenario === 'conflict' }
+  // A data reset during the delay drops a save.
+  if (scenario === 'network' || (kind === 'write' && resets !== resetCount)) return HttpResponse.error()
+  return scenario === 500 ? fail(500, 'INTERNAL') : undefined
 }
 
 /** `null` if the body is not a JSON object. */
@@ -26,19 +27,33 @@ async function readBody(request: Request): Promise<Partial<CreateBookingBody> | 
   return typeof body === 'object' && !Array.isArray(body) ? body : null
 }
 
-/** A booking of 30 minutes that another user "made first" at the start of the interval. */
-function competitor(office: Office, { roomId, date, start }: CreateBookingBody): Booking {
-  const [{ time: end }] = endOptions({ office, bookings: [], roomId, date }, start)
-  return { id: crypto.randomUUID(), roomId, date, start, end, title: 'Встреча с отделом продаж' }
+/**
+ * A booking of 30 minutes that another user "made first", in the first free slot of the requested interval.
+ * The edited booking also takes its slots. Undefined if no slot is free.
+ */
+function competitor(
+  office: Office,
+  bookings: Booking[],
+  now: Now,
+  { roomId, date, start, end }: CreateBookingBody,
+): Booking | undefined {
+  const day = { office, bookings, roomId, date }
+  const slot = startOptions(day, now).find((o) => !o.unavailable && start <= o.time && o.time < end)?.time
+  if (!slot) return undefined
+  const [{ time: slotEnd }] = endOptions(day, slot)
+  return { id: crypto.randomUUID(), roomId, date, start: slot, end: slotEnd, title: 'Встреча с отделом продаж' }
 }
 
 /** POST, or PATCH with `editId`. */
-function save(input: unknown, office: Office, conflict: boolean, editId?: string) {
+function save(input: unknown, office: Office, editId?: string) {
   const bookings = loadBookings()
-  const result = validateBooking(input, office, bookings, officeNow(currentInstant(), office), editId)
+  const now = officeNow(currentInstant(), office)
+  const result = validateBooking(input, office, bookings, now, editId)
   if (!result.ok) return fail(result.code === 'CONFLICT' ? 409 : 422, result.code)
-  if (conflict) {
-    saveBookings([...bookings, competitor(office, result.booking)])
+  const rival = getControls().write === 'conflict' && competitor(office, bookings, now, result.booking)
+  if (rival) {
+    setControls({ write: null })
+    saveBookings([...bookings, rival])
     return fail(409, 'CONFLICT')
   }
   const booking = { id: editId ?? crypto.randomUUID(), ...result.booking }
@@ -60,33 +75,32 @@ function findEditable(id: unknown) {
 
 export const handlers = [
   http.get('/api/offices', async () => {
-    const { failure } = await begin('read')
-    return failure ?? HttpResponse.json(offices)
+    return (await begin('read')) ?? HttpResponse.json(offices)
   }),
   http.get('/api/bookings', async ({ request }) => {
-    const { failure } = await begin('read')
+    const failure = await begin('read')
     if (failure) return failure
     const date = new URL(request.url).searchParams.get('date')
     return HttpResponse.json(loadBookings().filter((booking) => booking.date === date))
   }),
   http.post('/api/bookings', async ({ request }) => {
-    const { failure, conflict } = await begin('write')
+    const failure = await begin('write')
     if (failure) return failure
     const body = await readBody(request)
     const office = officeOf(body?.roomId)
-    return office ? save(body, office, conflict) : fail(422, 'VALIDATION')
+    return office ? save(body, office) : fail(422, 'VALIDATION')
   }),
   http.patch('/api/bookings/:id', async ({ request, params }) => {
-    const { failure, conflict } = await begin('write')
+    const failure = await begin('write')
     if (failure) return failure
     const changes = await readBody(request)
     const { error, booking, office } = findEditable(params.id)
     if (error) return error
     if (!changes) return fail(422, 'VALIDATION')
-    return save({ ...booking, ...changes }, office, conflict, booking.id)
+    return save({ ...booking, ...changes }, office, booking.id)
   }),
   http.delete('/api/bookings/:id', async ({ params }) => {
-    const { failure } = await begin('write')
+    const failure = await begin('write')
     if (failure) return failure
     const { error } = findEditable(params.id)
     if (error) return error

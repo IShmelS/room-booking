@@ -6,7 +6,7 @@ import { seedBookings } from './seed'
 export type Failure = 500 | 'network'
 
 export type Controls = {
-  /** The answer to the next save or delete. It applies once. */
+  /** The answer to the next save or delete, once. 'conflict' stays until a save gets a competitor. */
   write: 'conflict' | Failure | null
   /** The answer to the next list or offices request. It applies once. */
   read: Failure | null
@@ -25,15 +25,20 @@ export function setControls(changes: Partial<Controls>): void {
   sessionStorage.setItem(KEY, JSON.stringify({ ...getControls(), ...changes }))
 }
 
-/** For the mock server: returns the scenario and clears it. */
-export function takeScenario<K extends 'read' | 'write'>(kind: K): Controls[K] {
+/** For the mock server: returns a 500 or network scenario and clears it. 'conflict' stays. */
+export function takeFailure(kind: 'read' | 'write'): Failure | null {
   const scenario = getControls()[kind]
-  if (scenario) setControls({ [kind]: null })
+  if (!scenario || scenario === 'conflict') return null
+  setControls({ [kind]: null })
   return scenario
 }
 
+/** The mock server compares it after the delay, so that an old save does not write into the reset data. */
+export let resetCount = 0
+
 /** Seed bookings, default controls, real time. */
 export function resetData(): void {
+  resetCount++
   saveBookings(seedBookings())
   sessionStorage.removeItem(KEY)
   setInstant(null)
