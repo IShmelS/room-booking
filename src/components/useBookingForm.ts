@@ -151,6 +151,11 @@ export function useBookingForm({ office, heading, onSaved, draft }: Options) {
     const name = bookingTitle(saved)
     setToast({ text: original ? `Изменения в брони «${name}» сохранены` : `Бронь «${name}» создана` })
     leave()
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    // After the focus call of leave(), which also scrolls.
+    document
+      .querySelector(`[data-k="booking-${saved.id}"]`)
+      ?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })
   }, (errors) => {
     // The list is where the conflict comes from. Another user can have freed the time since.
     if (errors.start?.type === 'conflict') void refresh()
