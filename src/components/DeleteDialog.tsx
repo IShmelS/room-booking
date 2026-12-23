@@ -2,7 +2,6 @@ import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { deleteBooking } from '../api/client'
 import type { Booking } from '../api/types'
-import { bookingTitle } from '../domain/title'
 import { dayName, problemOf, span } from './bookingText'
 import button from './button.module.css'
 import styles from './DeleteDialog.module.css'
@@ -40,7 +39,7 @@ export function DeleteDialog({ booking, onKeep, onDeleted }: Props) {
     >
       <h2 id="delete-heading">Удалить бронь?</h2>
       <p>
-        «{bookingTitle(booking)}», {dayName(booking.date)}, {span(booking)}. Вернуть её будет нельзя.
+        {booking.title ? `«${booking.title}»` : 'Бронь без названия'}, {dayName(booking.date)}, {span(booking)}. Вернуть её будет нельзя.
       </p>
       {problem && (
         <div ref={failure} className={status.fail} role="alert" tabIndex={-1}>

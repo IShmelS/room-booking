@@ -31,7 +31,7 @@ All dates and times are in the time zone of the office, not of the browser. "Now
 | BR-10 | A booking with a start equal to now or before now is view-only: no edit, no delete. |
 | BR-11 | An edit can change the date, and the room in the same office. The other rules apply to the new date and room. |
 | BR-12 | Weekends are valid. Future dates have no limit. |
-| BR-13 | Title is optional. An absent title, an empty title and a title of spaces only mean no title, and no title is saved. A given title has 2 to 100 characters after trim, and the trimmed title is saved. For a booking with no title, the UI shows `Сотрудник #1 HH:mm`, where HH:mm is the start. In a PATCH, an empty title removes the title. |
+| BR-13 | Title is optional. An absent title, an empty title and a title of spaces only mean no title, and no title is saved. A given title has 2 to 100 characters after trim, and the trimmed title is saved. For a booking with no title, the UI shows `Без названия`. In a PATCH, an empty title removes the title. |
 | BR-14 | Equal titles are valid. No title text is forbidden. |
 | BR-15 | An edit cannot change the office. |
 

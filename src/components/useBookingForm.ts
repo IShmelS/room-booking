@@ -112,7 +112,7 @@ export function useBookingForm({ office, heading, onSaved }: Options) {
     }
     onSaved(sent)
     await refresh() // the form stays busy until the list has the saved booking
-    const name = bookingTitle({ title: sent.title.trim(), start: sent.start })
+    const name = bookingTitle({ title: sent.title.trim() })
     setToast(original ? `Изменения в брони «${name}» сохранены` : `Бронь «${name}» создана`)
     leave()
   })

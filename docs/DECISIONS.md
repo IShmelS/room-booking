@@ -38,6 +38,7 @@ The task permits UI and icon libraries. No decision selects one.
 |---|---|---|
 | A network failure can occur after the server saved the booking. The app does not handle this. | A second submit can get a 409 from the user's own booking. The list refresh (D44) can show this booking. | The case is very rare (D36). |
 | The title length counts UTF-16 units, not visible characters. | One emoji counts as 2 characters or more. | D71 |
+| D72 | A booking without a title shows as "Без названия". This replaces the display text of D69 and D70; the title is still not in the data. | User | User | 2026-12-23 17:08 |
 | Invisible characters count as title characters. | A booking can have a title that looks empty. | D71 |
 | The mock does not check the format of dates and times in the storage. | A row that a person changed by hand can have a corrupt time and stays in the data. | D71 |
 
@@ -117,6 +118,6 @@ D22 to D49 answer the questions Q1 to Q28.
 | D66 | The task list in `docs/TASKS.md` and the added dependencies (`@hookform/resolvers`, the usual Vite and ESLint plugins for React and TypeScript) are approved. | Claude | User | 2026-12-23 16:22 |
 | D67 | Nine changes to the approved design after a second design review. They are in T4, T5 and T7 of `docs/TASKS.md`. `docs/mockups/final.html` contains them. | Claude | User | 2026-12-23 16:30 |
 | D68 | The UI texts are those of `docs/mockups/final.html`, after a review by an analyst subagent (Sonnet) with the humanizer skill. | User | User | 2026-12-23 16:31 |
-| D69 | The title is optional again, as in the task. A booking without a title shows as "Сотрудник #1" and the time. This replaces D12. | User | User | 2026-12-23 16:53 |
-| D70 | The title is not in the data. The UI builds the text from the current start, so that it stays correct after an edit. The number is always 1. An empty title in a PATCH removes the title. | Architect subagent | Architect subagent, under D51 | 2026-12-23 16:55 |
+| D69 | The title is optional again, as in the task. A booking without a title shows as "Сотрудник #1" and the time. This replaces D12. D72 replaces the display text. | User | User | 2026-12-23 16:53 |
+| D70 | The title is not in the data. The UI builds the text from the current start, so that it stays correct after an edit. The number is always 1. An empty title in a PATCH removes the title. D72 replaces the display text. | Architect subagent | Architect subagent, under D51 | 2026-12-23 16:55 |
 | D71 | Of the QA-1 findings, the team fixes the lost booking with two tabs, the corrupt scenario settings and the seed date. Emoji length, invisible characters and corrupt times in the storage stay as known limitations. | Claude | User | 2026-12-23 16:53 |
