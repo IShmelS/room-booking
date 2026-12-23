@@ -2,13 +2,14 @@ import type { Booking } from '../api/types'
 import { offices, seedBookings } from './seed'
 
 export const KEY = 'room-booking:bookings'
-const FIELDS = ['id', 'roomId', 'date', 'start', 'end', 'title'] as const
+const FIELDS = ['id', 'roomId', 'date', 'start', 'end'] as const
 
 export const officeOf = (roomId: unknown) => offices.find((office) => office.rooms.some((room) => room.id === roomId))
 
 const isBooking = (value: unknown) => {
   const row = value as Partial<Booking> | null
-  return !!row && FIELDS.every((field) => typeof row[field] === 'string') && !!officeOf(row.roomId)
+  if (!row || (row.title !== undefined && typeof row.title !== 'string')) return false
+  return FIELDS.every((field) => typeof row[field] === 'string') && !!officeOf(row.roomId)
 }
 
 export function saveBookings(bookings: Booking[]): void {
