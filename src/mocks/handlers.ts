@@ -5,7 +5,7 @@ import { endOptions, startOptions } from '../domain/options'
 import { bookingState, officeNow, type Now } from '../domain/time'
 import { validateBooking } from '../domain/validate'
 import { getControls, resetCount, setControls, takeFailure } from './controls'
-import { loadBookings, officeOf, saveBookings } from './db'
+import { KEY, loadBookings, officeOf, saveBookings } from './db'
 import { offices } from './seed'
 
 const fail = (status: number, code: ApiError['code']) =>
@@ -14,11 +14,20 @@ const fail = (status: number, code: ApiError['code']) =>
 /** Takes a one-time failure and waits. A returned answer is final, and the data does not change. */
 async function begin(kind: 'read' | 'write') {
   const scenario = takeFailure(kind)
-  const resets = resetCount
   await delay(getControls().delay)
-  // A data reset during the delay drops a save.
-  if (scenario === 'network' || (kind === 'write' && resets !== resetCount)) return HttpResponse.error()
+  if (scenario === 'network') return HttpResponse.error()
   return scenario === 500 ? fail(500, 'INTERNAL') : undefined
+}
+
+/**
+ * A save or delete. After the delay, `work` reads, checks and writes alone: a lock holds off the other tabs.
+ * A data reset in the meantime drops it.
+ */
+async function change(work: () => Response) {
+  const resets = resetCount
+  const failure = await begin('write')
+  if (failure) return failure
+  return navigator.locks.request(KEY, () => (resets === resetCount ? work() : HttpResponse.error()))
 }
 
 /** `null` if the body is not a JSON object. */
@@ -84,27 +93,27 @@ export const handlers = [
     return HttpResponse.json(loadBookings().filter((booking) => booking.date === date))
   }),
   http.post('/api/bookings', async ({ request }) => {
-    const failure = await begin('write')
-    if (failure) return failure
     const body = await readBody(request)
-    const office = officeOf(body?.roomId)
-    return office ? save(body, office) : fail(422, 'VALIDATION')
+    return change(() => {
+      const office = officeOf(body?.roomId)
+      return office ? save(body, office) : fail(422, 'VALIDATION')
+    })
   }),
   http.patch('/api/bookings/:id', async ({ request, params }) => {
-    const failure = await begin('write')
-    if (failure) return failure
     const changes = await readBody(request)
-    const { error, booking, office } = findEditable(params.id)
-    if (error) return error
-    if (!changes) return fail(422, 'VALIDATION')
-    return save({ ...booking, ...changes }, office, booking.id)
+    return change(() => {
+      const { error, booking, office } = findEditable(params.id)
+      if (error) return error
+      if (!changes) return fail(422, 'VALIDATION')
+      return save({ ...booking, ...changes }, office, booking.id)
+    })
   }),
-  http.delete('/api/bookings/:id', async ({ params }) => {
-    const failure = await begin('write')
-    if (failure) return failure
-    const { error } = findEditable(params.id)
-    if (error) return error
-    saveBookings(loadBookings().filter((booking) => booking.id !== params.id))
-    return new HttpResponse(null, { status: 204 })
-  }),
+  http.delete('/api/bookings/:id', ({ params }) =>
+    change(() => {
+      const { error } = findEditable(params.id)
+      if (error) return error
+      saveBookings(loadBookings().filter((booking) => booking.id !== params.id))
+      return new HttpResponse(null, { status: 204 })
+    }),
+  ),
 ]

@@ -1,7 +1,7 @@
 import type { Booking } from '../api/types'
 import { offices, seedBookings } from './seed'
 
-const KEY = 'room-booking:bookings'
+export const KEY = 'room-booking:bookings'
 const FIELDS = ['id', 'roomId', 'date', 'start', 'end', 'title'] as const
 
 export const officeOf = (roomId: unknown) => offices.find((office) => office.rooms.some((room) => room.id === roomId))
