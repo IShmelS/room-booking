@@ -8,6 +8,7 @@ export function currentInstant(): Date {
 
 /** `null` brings back the real time. */
 export function setInstant(instant: Date | null): void {
+  if (instant && Number.isNaN(instant.getTime())) return
   if (instant) sessionStorage.setItem(KEY, String(instant.getTime() - Date.now()))
   else sessionStorage.removeItem(KEY)
   listeners.forEach((listener) => listener())
