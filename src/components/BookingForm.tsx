@@ -177,7 +177,8 @@ export function BookingForm({ booking, office, day, now, updatedAt }: Props) {
             {timeError}
           </p>
         </div>
-        <div className={styles.actions}>
+        {/* No blur on mouse down: a date that applies on blur can remove an error and move the button away. */}
+        <div className={styles.actions} onMouseDown={(e) => e.preventDefault()}>
           <button ref={saveButton} className={button.main} aria-disabled={isSubmitting}>
             {isSubmitting ? 'Сохраняем…' : original ? 'Сохранить' : 'Забронировать'}
           </button>

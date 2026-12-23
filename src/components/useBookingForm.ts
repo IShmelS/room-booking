@@ -8,7 +8,7 @@ import { currentInstant } from '../clock'
 import { defaultEnd, endOptions, type Day } from '../domain/options'
 import { bookingState, officeNow } from '../domain/time'
 import { bookingTitle } from '../domain/title'
-import { validateBooking } from '../domain/validate'
+import { TITLE_MAX, validateBooking } from '../domain/validate'
 import { problemOf, span, type Problem } from './bookingText'
 
 /** All values of the form are here (in React Hook Form). An empty title is no title. */
@@ -54,16 +54,16 @@ export function useBookingForm({ office, heading, onSaved }: Options) {
     if (result.ok) return { values, errors: {} }
 
     const errors: FieldErrors<Values> = {}
-    const set = (field: keyof Values, message: string) => (errors[field] = { type: 'rule', message })
+    const set = (field: keyof Values, message: string, type = 'rule') => (errors[field] = { type, message })
     const rules = result.code === 'VALIDATION' ? result.errors : []
     const length = values.title.trim().length
     for (const { field, rule } of rules) {
       if (field === 'title') {
         set(
           field,
-          length > 100
-            ? `Название длиннее 100 символов, сейчас ${length}. Сократите его.`
-            : 'Введите от 2 до 100 символов или оставьте поле пустым.',
+          length > TITLE_MAX
+            ? `Название длиннее ${TITLE_MAX} символов, сейчас ${length}. Сократите его.`
+            : `Введите от 2 до ${TITLE_MAX} символов или оставьте поле пустым.`,
         )
       } else if (rule === 'BR-9') set(field, 'Эта дата прошла. Выберите сегодня или позже.')
       else if (rule === 'BR-8') set(field, 'Это время уже прошло. Выберите другое.')
@@ -72,7 +72,8 @@ export function useBookingForm({ office, heading, onSaved }: Options) {
     if (errors.date) delete errors.start // one reason is enough
     const { conflict } = result
     if (conflict) {
-      set('start', `Пересекается с бронью «${bookingTitle(conflict)}», ${span(conflict)}. Выберите другое время.`)
+      const message = `Пересекается с бронью «${bookingTitle(conflict)}», ${span(conflict)}. Выберите другое время.`
+      set('start', message, 'conflict')
     }
     return { values: {}, errors }
   }
@@ -100,8 +101,7 @@ export function useBookingForm({ office, heading, onSaved }: Options) {
     ;(target ?? heading.current)?.focus()
   }
 
-  const submit = form.handleSubmit(async (sent) => {
-    setProblem(undefined)
+  const send = form.handleSubmit(async (sent) => {
     try {
       await save.mutateAsync(sent)
     } catch (error) {
@@ -115,7 +115,16 @@ export function useBookingForm({ office, heading, onSaved }: Options) {
     const name = bookingTitle({ title: sent.title.trim() })
     setToast(original ? `Изменения в брони «${name}» сохранены` : `Бронь «${name}» создана`)
     leave()
+  }, (errors) => {
+    // The list is where the conflict comes from. Another user can have freed the time since.
+    if (errors.start?.type === 'conflict') void refresh()
   })
+
+  /** The old banner goes first: this submit can fail before a request. */
+  const submit = () => {
+    setProblem(undefined)
+    return send()
+  }
 
   return {
     isOpen: open !== undefined,
