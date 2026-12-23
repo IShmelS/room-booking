@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { getBookings } from '../api/client'
-import type { Booking, Office, Room } from '../api/types'
+import type { Office, Room } from '../api/types'
 import { currentInstant } from '../clock'
-import { startOptions } from '../domain/options'
+import { startOptions, type Day } from '../domain/options'
 import { bookingState, officeNow, type Now } from '../domain/time'
+import { BookingForm } from './BookingForm'
+import { dayName } from './bookingText'
 import { DayScale } from './DayScale'
 import { Header } from './Header'
 import { IdlePanel } from './IdlePanel'
@@ -12,6 +14,7 @@ import styles from './Schedule.module.css'
 import { hhmm, segments } from './segments'
 import { Failure, Loading } from './Status'
 import status from './Status.module.css'
+import { useBookingForm } from './useBookingForm'
 
 type Props = {
   offices: Office[]
@@ -22,26 +25,40 @@ type Props = {
   onRoom: (roomId: string) => void
 }
 
-const dayName = (date: string) =>
-  new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(
-    new Date(date),
-  )
-
 export function Schedule({ offices, office, room, now, onOffice, onRoom }: Props) {
   // Today at the first render only: the date must not move at midnight.
   const [date, setDate] = useState(() => officeNow(currentInstant(), office).date)
-  const query = useQuery({ queryKey: ['bookings', date], queryFn: () => getBookings(date) })
   const heading = useRef<HTMLHeadingElement>(null)
+  const booking = useBookingForm({
+    office,
+    heading,
+    onSaved: (saved) => {
+      setDate(saved.date)
+      onRoom(saved.roomId)
+    },
+  })
 
+  // An open form sets the date and the room of the view. "Закрыть" brings back the old ones.
+  const form = booking.isOpen ? booking.values : undefined
+  const viewDate = form?.date ?? date
+  const roomId = form?.roomId ?? room.id
+  const viewRoom = office.rooms.find((r) => r.id === roomId) ?? room
+
+  const query = useQuery({ queryKey: ['bookings', viewDate], queryFn: () => getBookings(viewDate) })
   const loading = query.isPending || (query.isError && query.isFetching)
   const ready = !loading && !query.isError
-  const bookings = query.data?.filter((b) => b.roomId === room.id) ?? []
-  const day = segments(startOptions({ office, bookings, roomId: room.id, date }, now), bookings)
-  const past = date < now.date
+  const bookings = query.data?.filter((b) => b.roomId === roomId) ?? []
+  const target: Day = { office, bookings, roomId, date: viewDate, editId: booking.original?.id }
+  const day = segments(startOptions(target, now), bookings)
+  const past = viewDate < now.date
+  const sending = booking.form.formState.isSubmitting
 
-  // T5 opens the form here.
-  const onSlot: (start: string) => void = () => {}
-  const onBooking: (booking: Booking) => void = () => {}
+  const onSlot = (start: string) => {
+    if (!form) return booking.create(target, start)
+    if (sending) return
+    booking.changeStart(target, start)
+    document.getElementById('f-start')?.focus()
+  }
 
   const retry = () => {
     heading.current?.focus() // the button goes away
@@ -55,19 +72,28 @@ export function Schedule({ offices, office, room, now, onOffice, onRoom }: Props
       <Header
         offices={offices}
         office={office}
-        roomId={room.id}
-        date={date}
+        roomId={roomId}
+        date={viewDate}
+        locked={booking.isOpen}
         today={now.date}
         onOffice={onOffice}
         onRoom={onRoom}
         onDate={setDate}
       />
       <h2 className={styles.day} ref={heading} tabIndex={-1}>
-        {dayName(date)}
+        {dayName(viewDate)}
       </h2>
       <div className={styles.split}>
-        <aside className={styles.panel} aria-label="Бронь" hidden={!ready}>
-          {ready && (
+        <aside className={styles.panel} aria-label="Бронь" hidden={!form && !ready}>
+          {form ? (
+            <BookingForm
+              booking={booking}
+              office={office}
+              day={target}
+              now={now}
+              updatedAt={query.isError ? 0 : query.dataUpdatedAt}
+            />
+          ) : ready && (
             <IdlePanel
               past={past}
               free={free && hhmm(free.start)}
@@ -76,7 +102,7 @@ export function Schedule({ offices, office, room, now, onOffice, onRoom }: Props
             />
           )}
         </aside>
-        <section className={styles.view} aria-label={`Расписание, ${room.name}`} aria-busy={query.isFetching}>
+        <section className={styles.view} aria-label={`Расписание, ${viewRoom.name}`} aria-busy={query.isFetching}>
           {loading ? (
             <Loading label="Загружаем брони…" />
           ) : query.isError ? (
@@ -88,16 +114,28 @@ export function Schedule({ offices, office, room, now, onOffice, onRoom }: Props
               {note && <p className={status.note}>{note}</p>}
               <DayScale
                 office={office}
-                date={date}
+                date={viewDate}
                 now={now}
                 segments={day}
                 heading={heading}
                 onSlot={onSlot}
-                onBooking={onBooking}
+                selection={
+                  form && {
+                    start: form.start,
+                    end: form.end,
+                    bookingId: booking.original?.id,
+                    bad: !!booking.form.formState.errors.start || booking.problem?.code === 'CONFLICT',
+                    busy: sending,
+                  }
+                }
+                onBooking={booking.edit}
               />
             </>
           )}
         </section>
+      </div>
+      <div className={styles.toast} role="status">
+        {booking.toast}
       </div>
     </>
   )

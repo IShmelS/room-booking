@@ -6,7 +6,7 @@ import styles from './DayScale.module.css'
 import { hhmm, minutes, type Segment } from './segments'
 
 /** The interval of the open form. `bookingId` is the edited booking, `bad` marks an error of the interval. */
-export type Selection = { start: string; end: string; bookingId?: string; bad?: boolean }
+export type Selection = { start: string; end: string; bookingId?: string; bad?: boolean; busy?: boolean }
 
 type Props = {
   office: Office
@@ -73,6 +73,8 @@ export function DayScale({ office, date, now, segments, selection, heading, onSl
               <button
                 key={`slot-${t}`}
                 ref={keepFocus}
+                data-k={`slot-${hhmm(t)}`}
+                aria-disabled={selection?.busy}
                 type="button"
                 className={styles.slot}
                 style={at(t, t + 30)}
@@ -107,6 +109,7 @@ export function DayScale({ office, date, now, segments, selection, heading, onSl
             {...(editable && {
               type: 'button' as const,
               ref: keepFocus,
+              'data-k': `booking-${booking.id}`,
               'aria-label': `Изменить: ${title}, ${time}`,
               onClick: () => onBooking(booking),
             })}

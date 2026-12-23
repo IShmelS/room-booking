@@ -18,7 +18,7 @@ export function IdlePanel({ past, free, editable, onSlot }: Props) {
       <p>
         Нажмите свободное время на шкале или начните с ближайшего: {free}.{edit}
       </p>
-      <button type="button" className={button.main} onClick={() => onSlot(free)}>
+      <button type="button" className={button.main} data-k="new" onClick={() => onSlot(free)}>
         Забронировать
       </button>
     </div>
