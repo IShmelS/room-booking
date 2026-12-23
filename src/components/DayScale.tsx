@@ -1,3 +1,4 @@
+import { useCallback, type RefObject } from 'react'
 import type { Booking, Office } from '../api/types'
 import { bookingState, type Now } from '../domain/time'
 import styles from './DayScale.module.css'
@@ -13,6 +14,8 @@ type Props = {
   segments: Segment[]
   /** Set while a form is open: the bookings are locked and the interval shows. */
   selection?: Selection
+  /** Takes the focus when the focused row or booking goes away. */
+  heading: RefObject<HTMLElement | null>
   onSlot: (start: string) => void
   onBooking: (booking: Booking) => void
 }
@@ -20,7 +23,14 @@ type Props = {
 const duration = (total: number) =>
   [total >= 60 && `${Math.floor(total / 60)} ч`, total % 60 && `${total % 60} мин`].filter(Boolean).join(' ')
 
-export function DayScale({ office, date, now, segments, selection, onSlot, onBooking }: Props) {
+export function DayScale({ office, date, now, segments, selection, heading, onSlot, onBooking }: Props) {
+  // React runs the cleanup before it removes the node. It must be stable, or it runs on each render.
+  const keepFocus = useCallback(
+    (node: HTMLElement | null) => () => {
+      if (node === document.activeElement) heading.current?.focus()
+    },
+    [heading],
+  )
   const open = minutes(office.workingHours.start)
   const close = minutes(office.workingHours.end)
   const rows = (close - open) / 30
@@ -46,11 +56,11 @@ export function DayScale({ office, date, now, segments, selection, onSlot, onBoo
           {hhmm(t)}
         </span>
       ))}
-      {segments.map((segment) => {
+      {segments.flatMap((segment) => {
         const { start, end } = segment
         if (segment.kind === 'gone') {
           return (
-            <div key={start} className={styles.gone} style={at(start, end)}>
+            <div key={`gone-${start}`} className={styles.gone} style={at(start, end)}>
               Прошло
             </div>
           )
@@ -60,7 +70,8 @@ export function DayScale({ office, date, now, segments, selection, onSlot, onBoo
             const t = start + i * 30
             return (
               <button
-                key={t}
+                key={`slot-${t}`}
+                ref={keepFocus}
                 type="button"
                 className={styles.slot}
                 style={at(t, t + 30)}
@@ -88,11 +99,12 @@ export function DayScale({ office, date, now, segments, selection, onSlot, onBoo
         ]
         return (
           <Row
-            key={start}
+            key={booking.id}
             className={classes.filter(Boolean).join(' ')}
             style={at(start, end)}
             {...(editable && {
               type: 'button' as const,
+              ref: keepFocus,
               'aria-label': `Изменить: ${booking.title}, ${time}`,
               onClick: () => onBooking(booking),
             })}

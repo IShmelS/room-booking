@@ -91,6 +91,7 @@ export function Schedule({ offices, office, room, now, onOffice, onRoom }: Props
                 date={date}
                 now={now}
                 segments={day}
+                heading={heading}
                 onSlot={onSlot}
                 onBooking={onBooking}
               />
