@@ -10,11 +10,3 @@ export const span = ({ start, end }: Pick<Booking, 'start' | 'end'>) => `${start
 
 /** For a sentence about "бронь": a booking without a title gets no quotation marks. */
 export const namedAs = ({ title }: Pick<Booking, 'title'>) => (title ? `«${title}»` : 'без названия')
-
-export const dayName = (date: string) =>
-  new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(
-    new Date(date),
-  )
-
-/** False for an empty or impossible date (the value is ''), a short year and a year of more than 4 digits. */
-export const isFullDate = (text: string) => text.length === 10 && text >= '1000'

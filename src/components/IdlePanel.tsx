@@ -1,5 +1,6 @@
 import type { RefObject } from 'react'
 import button from './button.module.css'
+import { Icon } from './Icon'
 import styles from './Schedule.module.css'
 import { useKeepFocus } from './useKeepFocus'
 
@@ -23,6 +24,7 @@ export function IdlePanel({ past, free, editable, heading, onSlot }: Props) {
         Нажмите свободное время на шкале или начните с ближайшего: {free}.{edit}
       </p>
       <button ref={keepFocus} type="button" className={button.main} data-k="new" onClick={() => onSlot(free)}>
+        <Icon name="book" />
         Забронировать
       </button>
     </div>
