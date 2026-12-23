@@ -8,3 +8,17 @@
 .field input:disabled, .field select:disabled { background-color: var(--locked); border-color: var(--line); color: var(--muted); opacity: 1; cursor: not-allowed; }
 .field input[aria-invalid='true'], .field select[aria-invalid='true'] { border: 2px solid var(--red); }
 .field p:empty { display: none; }
+
+/* The opened list, in the style of the calendar. Other browsers show the native list. */
+@supports (appearance: base-select) {
+  .field select, .field select::picker(select) { appearance: base-select; }
+  .field select { align-items: center; }
+  .field select::picker-icon { display: none; }
+  .field select::picker(select) { position-area: bottom span-right; position-try-fallbacks: --below-wide, --above, --above-wide, --pinned, --pinned-wide; position-try-order: normal; margin: var(--gap) 8px calc(var(--gap) + var(--dev-bar, 0px)) 0; min-width: anchor-size(width); max-height: min(340px, 100dvh - var(--dev-bar, 0px) - 2 * var(--gap)); overflow: auto; padding: 4px; background: var(--surface); color: var(--ink); border: 1px solid var(--edge); border-radius: 6px; box-shadow: var(--shadow); }
+  .field option { display: flex; align-items: center; gap: 8px; min-height: var(--control); padding: 0 12px 0 8px; border-radius: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+  .field option::checkmark { content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%230b5c73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 10.5 4 4 8-9'/%3E%3C/svg%3E"); height: 20px; }
+  .field option:checked { font-weight: 600; }
+  .field option:hover, .field option:focus { background: var(--petrol-tint); }
+  .field option:focus-visible { outline-offset: -3px; }
+  .field option:disabled { background: var(--hatch); border-radius: 0; color: var(--muted); cursor: not-allowed; }
+}

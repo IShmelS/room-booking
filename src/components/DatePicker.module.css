@@ -5,17 +5,11 @@
 .trigger:disabled { background: var(--locked); border-color: var(--line); color: var(--muted); cursor: not-allowed; }
 
 /* A browser without anchor positioning shows the calendar in the centre, above the dev panel bar. */
-.calendar { --gap: 6px; position: fixed; inset: 0 0 var(--dev-bar, 0px); margin: auto; width: max-content; height: max-content; max-height: calc(100dvh - var(--dev-bar, 0px) - 2 * var(--gap)); overflow: auto; padding: 10px; background: var(--surface); color: var(--ink); border: 1px solid var(--edge); border-radius: 6px; box-shadow: 0 8px 24px rgb(21 48 58 / .22); }
+.calendar { position: fixed; inset: 0 0 var(--dev-bar, 0px); margin: auto; width: max-content; height: max-content; max-height: calc(100dvh - var(--dev-bar, 0px) - 2 * var(--gap)); overflow: auto; padding: 10px; background: var(--surface); color: var(--ink); border: 1px solid var(--edge); border-radius: 6px; box-shadow: var(--shadow); }
 
 @supports (position-area: bottom) {
-  .calendar { position-area: bottom span-right; inset: auto; margin: var(--gap) 8px calc(var(--gap) + var(--dev-bar, 0px)) 0; position-try-fallbacks: --below-wide, --above, --above-wide, --pinned; }
+  .calendar { position-area: bottom span-right; inset: auto; margin: var(--gap) 8px calc(var(--gap) + var(--dev-bar, 0px)) 0; position-try-fallbacks: --below-wide, --above, --above-wide, --pinned, --pinned-wide; }
 }
-/* "wide": a narrow screen has no room to the right of the left edge of the button. */
-@position-try --below-wide { position-area: bottom span-all; margin: var(--gap) 8px calc(var(--gap) + var(--dev-bar, 0px)); }
-@position-try --above { position-area: top span-right; margin: var(--gap) 8px var(--gap) 0; }
-@position-try --above-wide { position-area: top span-all; margin: var(--gap) 8px; }
-/* No room below and no room above: at the bottom of the screen, over the button. */
-@position-try --pinned { position-area: none; inset: auto 0 calc(var(--gap) + var(--dev-bar, 0px)); margin: 0 auto; }
 
 .head { display: flex; align-items: center; justify-content: space-between; }
 .month { font-weight: 600; }
@@ -34,6 +28,9 @@
 /* The same hatch as the past time in the day scale. */
 .date:disabled { background: var(--hatch); border-radius: 0; color: var(--muted); cursor: not-allowed; }
 .date[aria-selected='true'] { background: var(--ink); color: #fff; font-weight: 600; }
+@media (forced-colors: active) {
+  .date[aria-selected='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
 /* Saffron marks "today" here and on the "Сегодня" button. */
 .date[aria-current] { font-weight: 600; }
 .date[aria-current]::after { content: ''; position: absolute; left: 25%; right: 25%; bottom: 4px; border-bottom: 3px solid var(--saffron); }

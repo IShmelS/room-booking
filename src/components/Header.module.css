@@ -16,10 +16,12 @@
 }
 .group > button:disabled { background: var(--locked); border-color: var(--line); color: var(--muted); cursor: not-allowed; }
 
-/* The saffron bar is a border, so the selected room also shows in forced colours. */
 .group > .plate { padding: 0 16px; }
-.group > .plate[aria-pressed='true'] { padding-top: 2px; background: var(--ink); border-color: var(--ink); border-bottom: 3px solid var(--saffron); color: #fff; font-weight: 600; }
-.group > .plate[aria-pressed='true']:disabled { background: var(--muted); border-color: var(--muted); border-bottom-color: var(--line); }
+.group > .plate[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+.group > .plate[aria-pressed='true']:disabled { background: var(--muted); border-color: var(--muted); }
+@media (forced-colors: active) {
+  .group > .plate[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
 
 .daynav { display: flex; flex-wrap: wrap; gap: 4px 8px; }
 .group > .arrow { display: grid; place-items: center; width: var(--control); padding: 0; }
