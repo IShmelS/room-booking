@@ -117,6 +117,8 @@ Files: `src/components/` for the header, the date picker and the shared control 
 - With a mouse, the controls are 36 px high. On a touch screen and below 768 px, they are 44 px high. The controls of a row have the same height.
 - All native selects of the header and the form have one style, with their own arrow. In a browser with `appearance: base-select`, the opened list has the style of the calendar. Other browsers show the native list.
 - The rooms look like one control. The selected room has a dark background and bold text, and no yellow border.
+- The selected interval is a frame around the rows of the scale. The rows do not move when the form opens. In a conflict the frame is red, and the text of the other booking stays readable.
+- The arrow of a select is about 12 px from the edge, and no text goes under it.
 - The action buttons have SVG icons of one style. The icons do not change the names of the buttons.
 - The previous day, the date and the next day are one group. "Сегодня" shows when today is selected.
 - The date is a button that opens a month calendar. The user cannot type a date.
