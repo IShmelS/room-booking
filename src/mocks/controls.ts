@@ -15,6 +15,7 @@ export type Controls = {
 }
 
 const KEY = 'room-booking:controls'
+const listeners = new Set<() => void>()
 const defaults: Controls = { write: null, read: null, delay: import.meta.env.MODE === 'test' ? 0 : 400 }
 
 export function getControls(): Controls {
@@ -27,6 +28,12 @@ export function getControls(): Controls {
 
 export function setControls(changes: Partial<Controls>): void {
   sessionStorage.setItem(KEY, JSON.stringify({ ...getControls(), ...changes }))
+  listeners.forEach((listener) => listener())
+}
+
+export function onControlsChange(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
 }
 
 /** For the mock server: returns a 500 or network scenario and clears it. 'conflict' stays. */
@@ -45,5 +52,6 @@ export function resetData(): void {
   resetCount++
   saveBookings(seedBookings())
   sessionStorage.removeItem(KEY)
+  listeners.forEach((listener) => listener())
   setInstant(null)
 }
