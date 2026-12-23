@@ -107,7 +107,8 @@ export function DatePicker({ id, labelId, value, today, min = '', disabled, onCh
         role="dialog"
         aria-modal="true"
         aria-label="Выбор даты"
-        onToggle={(e) => (e.newState === 'open' ? focusDay(current) : setCursor(undefined))}
+        // Not `current`: a close and a fast open give one event, and the cursor is still the old one.
+        onToggle={(e) => (e.newState === 'open' ? focusDay(value) : setCursor(undefined))}
         onKeyDown={onTab}
       >
         <div className={styles.head}>
