@@ -73,10 +73,11 @@ export function validateBooking(
   }
 
   const title = text('title')?.trim()
-  if (title === undefined) fail('title', 'INPUT')
-  else if (title.length < 2 || title.length > 100) fail('title', 'BR-13')
+  if (title === undefined && raw.title !== undefined) fail('title', 'INPUT')
+  else if (title && (title.length < 2 || title.length > 100)) fail('title', 'BR-13')
 
-  const booking = { roomId, date, start, end, title } as CreateBookingBody
+  // An empty title is no title: the booking gets no `title` key.
+  const booking = { roomId, date, start, end, ...(title && { title }) } as CreateBookingBody
   const conflict = errors.every((e) => e.field === 'title') ? findConflict(bookings, booking, editId) : undefined
   if (errors.length) return { ok: false, code: 'VALIDATION', errors, ...(conflict && { conflict }) }
   return conflict ? { ok: false, code: 'CONFLICT', conflict } : { ok: true, booking }
