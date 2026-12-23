@@ -9,7 +9,7 @@ import { defaultEnd, endOptions, type Day } from '../domain/options'
 import { bookingState, officeNow } from '../domain/time'
 import { bookingTitle } from '../domain/title'
 import { TITLE_MAX, validateBooking } from '../domain/validate'
-import { isFullDate, problemOf, span, type Problem } from './bookingText'
+import { problemOf, span, type Problem } from './bookingText'
 
 /** All values of the form are here (in React Hook Form). An empty title is no title. */
 export type Values = { title: string; roomId: string; date: string; start: string; end: string }
@@ -128,12 +128,9 @@ export function useBookingForm({ office, heading, onSaved }: Options) {
   })
 
   /** The old banner goes first: this submit can fail before a request. */
-  const submit = async (dateText: string) => {
+  const submit = () => {
     setProblem(undefined)
-    if (isFullDate(dateText)) return send()
-    // `values.date` still has the old date: do not save on it.
-    form.setError('date', { message: 'Введите дату полностью, например 24.12.2026.' })
-    document.getElementById('f-date')?.focus()
+    return send()
   }
 
   return {

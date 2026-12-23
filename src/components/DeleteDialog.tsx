@@ -2,9 +2,11 @@ import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { deleteBooking } from '../api/client'
 import type { Booking } from '../api/types'
-import { dayName, problemOf, span } from './bookingText'
+import { problemOf, span } from './bookingText'
 import button from './button.module.css'
+import { dayName } from './dates'
 import styles from './DeleteDialog.module.css'
+import { Icon } from './Icon'
 import status from './Status.module.css'
 
 type Props = { booking: Booking; onKeep: () => void; onDeleted: () => Promise<void> }
@@ -58,6 +60,7 @@ export function DeleteDialog({ booking, onKeep, onDeleted }: Props) {
           aria-disabled={removal.isPending}
           onClick={() => !sent.current && dialog.current?.close()}
         >
+          <Icon name="keep" />
           Оставить
         </button>
         <button
@@ -70,6 +73,7 @@ export function DeleteDialog({ booking, onKeep, onDeleted }: Props) {
             removal.mutate()
           }}
         >
+          <Icon name="delete" />
           {removal.isPending ? 'Удаляем…' : 'Удалить'}
         </button>
       </div>

@@ -1,8 +1,10 @@
 import type { Office } from '../api/types'
 import button from './button.module.css'
-import { DateInput } from './DateInput'
+import { DatePicker } from './DatePicker'
+import { addTo } from './dates'
 import fields from './field.module.css'
 import styles from './Header.module.css'
+import { Icon } from './Icon'
 
 type Props = {
   offices: Office[]
@@ -15,12 +17,6 @@ type Props = {
   onOffice: (officeId: string) => void
   onRoom: (roomId: string) => void
   onDate: (date: string) => void
-}
-
-const shift = (date: string, days: number) => {
-  const day = new Date(date)
-  day.setUTCDate(day.getUTCDate() + days)
-  return day.toISOString().slice(0, 10)
 }
 
 export function Header({ offices, office, roomId, date, today, locked, onOffice, onRoom, onDate }: Props) {
@@ -40,7 +36,7 @@ export function Header({ offices, office, roomId, date, today, locked, onOffice,
         <span className={styles.legend} id="room-label">
           Комната
         </span>
-        <div className={styles.plates} role="group" aria-labelledby="room-label">
+        <div className={styles.group} role="group" aria-labelledby="room-label">
           {office.rooms.map((room) => (
             <button
               key={room.id}
@@ -56,28 +52,36 @@ export function Header({ offices, office, roomId, date, today, locked, onOffice,
         </div>
       </div>
       <div className={fields.field}>
-        <label htmlFor="date">Дата</label>
+        <label htmlFor="date" id="date-label">Дата</label>
         <div className={styles.daynav}>
+          <div className={styles.group}>
+            <button
+              type="button"
+              className={styles.arrow}
+              aria-label="Предыдущий день"
+              disabled={locked}
+              onClick={() => onDate(addTo(date, -1, 'day'))}
+            >
+              <Icon name="left" />
+            </button>
+            <DatePicker id="date" labelId="date-label" value={date} today={today} disabled={locked} onChange={onDate} />
+            <button
+              type="button"
+              className={styles.arrow}
+              aria-label="Следующий день"
+              disabled={locked}
+              onClick={() => onDate(addTo(date, 1, 'day'))}
+            >
+              <Icon name="right" />
+            </button>
+          </div>
           <button
             type="button"
-            className={`${button.btn} ${styles.arrow}`}
-            aria-label="Предыдущий день"
+            className={`${button.quiet} ${styles.today}`}
+            aria-pressed={date === today}
             disabled={locked}
-            onClick={() => onDate(shift(date, -1))}
+            onClick={() => onDate(today)}
           >
-            ‹
-          </button>
-          <DateInput id="date" value={date} disabled={locked} onChange={onDate} />
-          <button
-            type="button"
-            className={`${button.btn} ${styles.arrow}`}
-            aria-label="Следующий день"
-            disabled={locked}
-            onClick={() => onDate(shift(date, 1))}
-          >
-            ›
-          </button>
-          <button type="button" className={button.btn} disabled={locked} onClick={() => onDate(today)}>
             Сегодня
           </button>
         </div>

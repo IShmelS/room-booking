@@ -1,10 +1,32 @@
-.controls { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; margin-bottom: 20px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; margin-bottom: 20px; }
+.controls select { min-width: 120px; }
 .legend { font-size: 14px; color: var(--muted); }
-.daynav { display: flex; gap: 6px; }
-.controls .daynav input { width: 140px; }
-.daynav .arrow { width: 44px; padding: 0; }
-.plates { display: flex; gap: 8px; }
-.plate { font-family: var(--sign); font-size: 18px; min-height: 44px; padding: 0 18px; background: var(--surface); border: 1px solid var(--edge); border-radius: 4px; cursor: pointer; }
-.plate[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: inset 0 -4px var(--saffron); }
-.plate:disabled { background: var(--locked); border-color: var(--line); color: var(--muted); cursor: not-allowed; }
-.plate[aria-pressed='true']:disabled { background: var(--muted); color: #fff; }
+
+/* Buttons that read as one control: one frame, thin lines between the parts. */
+.group { display: flex; }
+.group > button { width: auto; min-height: var(--control); background: var(--surface); border: 1px solid var(--edge); border-radius: 0; font-size: var(--control-text); cursor: pointer; }
+.group > button:first-of-type { border-radius: 4px 0 0 4px; }
+.group > button:last-of-type { border-radius: 0 4px 4px 0; }
+.group > button:only-of-type { border-radius: 4px; }
+.group > button:not(:first-of-type) { border-left-color: var(--line); }
+.group > button:not(:last-of-type) { border-right: 0; }
+/* A touch screen keeps the hover after a tap. */
+@media (hover: hover) {
+  .group > button:hover { background: var(--petrol-tint); }
+}
+.group > button:disabled { background: var(--locked); border-color: var(--line); color: var(--muted); cursor: not-allowed; }
+
+.group > .plate { padding: 0 16px; }
+.group > .plate[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+.group > .plate[aria-pressed='true']:disabled { background: var(--muted); border-color: var(--muted); }
+@media (forced-colors: active) {
+  .group > .plate[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+
+.daynav { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.group > .arrow { display: grid; place-items: center; width: var(--control); padding: 0; }
+/* The widest usual date, so that the arrows do not move under the pointer. */
+.group > button[aria-haspopup] { min-width: 160px; justify-content: center; }
+.today { padding: 0 10px; }
+.today[aria-pressed='true'] { padding-top: 2px; border-bottom: 3px solid var(--saffron); color: var(--ink); font-weight: 600; }
+.today[aria-pressed='true']:disabled { border-bottom-color: var(--edge); color: var(--muted); }

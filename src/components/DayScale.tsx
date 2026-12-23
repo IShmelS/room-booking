@@ -3,6 +3,7 @@ import type { Booking, Office } from '../api/types'
 import { bookingState, type Now } from '../domain/time'
 import { bookingTitle } from '../domain/title'
 import styles from './DayScale.module.css'
+import { Icon } from './Icon'
 import { hhmm, minutes, type Segment } from './segments'
 import { useKeepFocus } from './useKeepFocus'
 
@@ -44,7 +45,7 @@ export function DayScale({ office, date, now, segments, selection, heading, onSl
 
   return (
     <div
-      className={`${styles.scale} ${selection ? styles.picking : ''}`}
+      className={styles.scale}
       style={{ gridTemplateRows: `repeat(${rows}, minmax(44px, auto)) 20px` }}
     >
       {hours.map((t) => (
@@ -77,7 +78,10 @@ export function DayScale({ office, date, now, segments, selection, heading, onSl
                 onClick={() => onSlot(hhmm(t))}
               >
                 <span>{i === 0 && `Свободно, ${duration(end - start)}`}</span>
-                <b aria-hidden="true">{hhmm(t)} +</b>
+                <b aria-hidden="true">
+                  {hhmm(t)}
+                  <Icon name="plus" />
+                </b>
               </button>
             )
           })
@@ -89,12 +93,15 @@ export function DayScale({ office, date, now, segments, selection, heading, onSl
         const Row = editable ? 'button' : 'div'
         const time = `${booking.start}–${booking.end}`
         const title = bookingTitle(booking)
+        const moved = selection?.start !== booking.start || selection.end !== booking.end
+        const cut = selection && selection.start > booking.start && selection.start < booking.end
         const classes = [
           styles.bk,
           state === 'ongoing' && styles.live,
           state === 'finished' && styles.past,
           end - start === 30 && styles.short,
-          selection?.bookingId === booking.id && styles.sel,
+          selection?.bookingId === booking.id && moved && styles.sel,
+          cut && styles.cut,
         ]
         return (
           <Row
@@ -113,7 +120,12 @@ export function DayScale({ office, date, now, segments, selection, heading, onSl
             <span className={styles.name}>{title}</span>
             {state === 'ongoing' && <span className={styles.tag}>Идёт сейчас</span>}
             {state === 'finished' && <span className={`${styles.tag} ${styles.done}`}>Завершена</span>}
-            {editable && <span className={styles.edit}>Изменить</span>}
+            {editable && (
+              <span className={styles.edit}>
+                <Icon name="edit" />
+                Изменить
+              </span>
+            )}
           </Row>
         )
       })}
