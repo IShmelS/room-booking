@@ -27,6 +27,8 @@ function reset() {
     .filter((key) => key.startsWith('room-booking:'))
     .forEach((key) => sessionStorage.removeItem(key))
   sessionStorage.setItem(RESET_DONE, '1')
+  // This page still runs until the reload: an aborted save would write the draft again.
+  Storage.prototype.setItem = () => {}
   location.reload()
 }
 
