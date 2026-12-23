@@ -15,6 +15,7 @@ Each PR also needs: typecheck, lint and build pass in CI, and the lead approves 
 | T8 E2E | T5, T6 | | |
 | T9 Sync between tabs | T5 | | Only if time remains |
 | T10 README | all | | Permitted after 19:03 |
+| T11 Header filters | T5, T6 | T7 | |
 
 ## T1 Frame, CI, MSW
 
@@ -58,7 +59,6 @@ Files: `src/App.tsx`, `src/components/` for the header and the day scale.
 - Changes to the approved design:
   - A booking that the user can edit shows the mark "Изменить". The start hint also says that a click on a booking edits it. While the form is open, the mark does not show.
   - Each free 30-minute row shows its start time.
-  - The buttons for the previous and the next day are 44 px wide.
   - The page heading is "Бронирование переговорных".
   - Headings use the system font stack. No font is downloaded.
   - The page has a tab icon and a meta description.
@@ -109,3 +109,17 @@ Files: `e2e/`, the Playwright configuration, the CI workflow.
 ## T10 README
 
 - How to start, what is done, what is not done, the priorities, the time spent, the link to the demo.
+
+## T11 Header filters
+
+Files: `src/components/` for the header, the date picker and the shared control styles, `src/styles.css`.
+
+- With a mouse, the controls are 36 px high. On a touch screen and below 768 px, they are 44 px high. The controls of a row have the same height.
+- All native selects of the header and the form have one style, with their own arrow. In a browser with `appearance: base-select`, the opened list has the style of the calendar. Other browsers show the native list.
+- The rooms look like one control. The selected room has a dark background and bold text, and no yellow border.
+- The action buttons have SVG icons of one style. The icons do not change the names of the buttons.
+- The previous day, the date and the next day are one group. "Сегодня" shows when today is selected.
+- The date is a button that opens a month calendar. The user cannot type a date.
+- The header permits past dates. The form disables the dates before today.
+- The calendar works with the keyboard and a screen reader, fits at 375 px and stays above the dev panel bar.
+- "Today" is the office date. The time zone of the browser does not change a date.
