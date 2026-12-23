@@ -1,6 +1,7 @@
 import { useCallback, type RefObject } from 'react'
 import type { Booking, Office } from '../api/types'
 import { bookingState, type Now } from '../domain/time'
+import { bookingTitle } from '../domain/title'
 import styles from './DayScale.module.css'
 import { hhmm, minutes, type Segment } from './segments'
 
@@ -90,6 +91,7 @@ export function DayScale({ office, date, now, segments, selection, heading, onSl
         const editable = state === 'upcoming' && !selection
         const Row = editable ? 'button' : 'div'
         const time = `${booking.start}–${booking.end}`
+        const title = bookingTitle(booking)
         const classes = [
           styles.bk,
           state === 'ongoing' && styles.live,
@@ -105,12 +107,12 @@ export function DayScale({ office, date, now, segments, selection, heading, onSl
             {...(editable && {
               type: 'button' as const,
               ref: keepFocus,
-              'aria-label': `Изменить: ${booking.title}, ${time}`,
+              'aria-label': `Изменить: ${title}, ${time}`,
               onClick: () => onBooking(booking),
             })}
           >
             <span className={styles.time}>{time}</span>
-            <span className={styles.name}>{booking.title}</span>
+            <span className={styles.name}>{title}</span>
             {state === 'ongoing' && <span className={styles.tag}>Идёт сейчас</span>}
             {state === 'finished' && <span className={`${styles.tag} ${styles.done}`}>Завершена</span>}
             {editable && <span className={styles.edit}>Изменить</span>}
