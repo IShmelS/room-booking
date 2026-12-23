@@ -22,6 +22,7 @@ Use Node.js 24, as in CI. Version 22.13 or a later 22.x also works.
 | `npm run preview` | Shows the last build at http://localhost:4173 |
 
 On your computer, the E2E test uses the installed Microsoft Edge. In CI, it uses the Chromium of Playwright.
+Stop `npm run dev` before you start the E2E test: Vite does not permit two dev servers in one folder.
 
 ## How to check the interesting cases
 
