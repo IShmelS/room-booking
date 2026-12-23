@@ -27,6 +27,8 @@ function reset() {
     .filter((key) => key.startsWith('room-booking:'))
     .forEach((key) => sessionStorage.removeItem(key))
   sessionStorage.setItem(RESET_DONE, '1')
+  // This page still runs until the reload: an aborted save would write the draft again.
+  Storage.prototype.setItem = () => {}
   location.reload()
 }
 
@@ -81,7 +83,7 @@ export function DevPanel({ resetDone }: { resetDone: boolean }) {
     if (!resetDone) return
     // The status region must be in the page before the text, so that a screen reader reads it.
     const show = setTimeout(() => setToast('Данные сброшены'), 100)
-    const hide = setTimeout(() => setToast(''), 3500)
+    const hide = setTimeout(() => setToast(''), 6000)
     return () => {
       clearTimeout(show)
       clearTimeout(hide)

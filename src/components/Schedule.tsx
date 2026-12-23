@@ -8,6 +8,7 @@ import { bookingState, officeNow, type Now } from '../domain/time'
 import { BookingForm } from './BookingForm'
 import { dayName } from './dates'
 import { DayScale } from './DayScale'
+import type { Draft } from './draft'
 import { Header } from './Header'
 import { IdlePanel } from './IdlePanel'
 import styles from './Schedule.module.css'
@@ -21,17 +22,20 @@ type Props = {
   office: Office
   room: Room
   now: Now
+  /** Restored after a reload. */
+  draft?: Draft
   onOffice: (officeId: string) => void
   onRoom: (roomId: string) => void
 }
 
-export function Schedule({ offices, office, room, now, onOffice, onRoom }: Props) {
+export function Schedule({ offices, office, room, now, draft, onOffice, onRoom }: Props) {
   // Today at the first render only: the date must not move at midnight.
-  const [date, setDate] = useState(() => officeNow(currentInstant(), office).date)
+  const [date, setDate] = useState(() => draft?.values.date ?? officeNow(currentInstant(), office).date)
   const heading = useRef<HTMLHeadingElement>(null)
   const booking = useBookingForm({
     office,
     heading,
+    draft,
     onSaved: (saved) => {
       setDate(saved.date)
       onRoom(saved.roomId)
