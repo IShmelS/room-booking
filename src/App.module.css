@@ -1,0 +1,4 @@
+.app { max-width: 1080px; margin: 0 auto; padding: 20px 16px; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; margin-bottom: 16px; }
+.top h1 { font-size: 22px; }
+.clock { color: var(--muted); font-size: 14px; }
