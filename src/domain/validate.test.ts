@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { Booking, CreateBookingBody } from '../api/types'
-import { booking, candidate, now, office, TODAY } from './fixtures'
+import { booking, candidate, FUTURE, now, office, TODAY } from './fixtures'
 import { bookingState, type Now } from './time'
 import { validateBooking } from './validate'
 
@@ -44,6 +44,16 @@ test.each(valid)('%s valid: %s', (_br, _name, input, extra = {}) => {
   expect(result).toEqual({ ok: true, booking: input })
 })
 
+const untitled = { roomId: 'a', date: FUTURE, start: '10:00', end: '11:00' }
+
+test.each([
+  ['absent', untitled],
+  ['empty', { ...untitled, title: '' }],
+  ['spaces only', { ...untitled, title: '   ' }],
+])('BR-13 valid: %s title is not saved', (_name, input) => {
+  expect(validateBooking(input, office, [], now)).toStrictEqual({ ok: true, booking: untitled })
+})
+
 test('BR-13 valid: the trimmed title is saved', () => {
   const result = validateBooking(candidate('10:00', '11:00', { title: ' AB ' }), office, [], now)
 
@@ -63,8 +73,6 @@ const invalid: [...Case, errors: string[]][] = [
   ['BR-8', 'start 17:30, now 17:31', today('17:30', '18:00'), { now: at('17:31') }, ['BR-8 start']],
   ['BR-9', 'yesterday', candidate('10:00', '11:00', { date: '2026-12-22' }), {}, ['BR-9 date']],
   ['BR-11', 'edit moves to a past date', candidate('10:00', '11:00', { date: '2026-12-22' }), edit, ['BR-9 date']],
-  ['BR-13', 'empty', candidate('10:00', '11:00', { title: '' }), {}, ['BR-13 title']],
-  ['BR-13', 'spaces only', candidate('10:00', '11:00', { title: '   ' }), {}, ['BR-13 title']],
   ['BR-13', 'one character with spaces', candidate('10:00', '11:00', { title: ' A ' }), {}, ['BR-13 title']],
   ['BR-13', '101 characters', candidate('10:00', '11:00', { title: 'x'.repeat(101) }), {}, ['BR-13 title']],
   ['BR-15', 'room of another office', candidate('10:00', '11:00', { roomId: 'yakor' }), edit, ['BR-15 roomId']],
@@ -103,13 +111,13 @@ test.each([
 })
 
 test('BR-6: 422 comes before 409', () => {
-  const result = validateBooking(candidate('10:00', '11:00', { title: '' }), office, [own], now)
+  const result = validateBooking(candidate('10:00', '11:00', { title: 'A' }), office, [own], now)
 
   expect(result).toMatchObject({ ok: false, code: 'VALIDATION' })
 })
 
 test('BR-6: a title error also reports the conflict', () => {
-  const result = validateBooking(candidate('10:00', '11:00', { title: '' }), office, [own], now)
+  const result = validateBooking(candidate('10:00', '11:00', { title: 'A' }), office, [own], now)
 
   expect(result).toMatchObject({ ok: false, code: 'VALIDATION', conflict: own })
 })
@@ -121,7 +129,7 @@ test('BR-8 with BR-10: at 10:00 a booking 10:00-11:00 is created and is view-onl
 })
 
 const base = candidate('10:00', '11:00')
-const all = ['roomId', 'date', 'start', 'end', 'title']
+const all = ['roomId', 'date', 'start', 'end']
 
 test.each([
   ['BR-1', 'no body', undefined, all],

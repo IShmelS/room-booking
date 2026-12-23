@@ -1,10 +1,9 @@
 import dayjs from 'dayjs'
-import timezone from 'dayjs/plugin/timezone'
 import utc from 'dayjs/plugin/utc'
 import type { Booking, Office } from '../api/types'
+import { officeNow } from '../domain/time'
 
 dayjs.extend(utc)
-dayjs.extend(timezone)
 
 // Asia/Dubai is UTC+4 with no daylight saving time.
 const office = { timeZone: 'Asia/Dubai', workingHours: { start: '09:00', end: '18:00' } }
@@ -16,9 +15,8 @@ export const offices: Office[] = [
 
 /** Bookings around "today" of the office, so the demo is not empty on any day. */
 export function seedBookings(): Booking[] {
-  const now = dayjs().tz(office.timeZone)
-  const today = now.format('YYYY-MM-DD')
-  const yesterday = now.subtract(1, 'day').format('YYYY-MM-DD')
+  const today = officeNow(new Date(), office).date
+  const yesterday = dayjs.utc(today).subtract(1, 'day').format('YYYY-MM-DD')
 
   const rows: [roomId: string, start: string, end: string, title: string, date?: string][] = [
     ['fonar', '09:30', '10:00', 'Планёрка поддержки'],

@@ -14,7 +14,7 @@ export type Booking = {
   date: string;  // YYYY-MM-DD
   start: string; // HH:mm
   end: string;   // HH:mm
-  title: string;
+  title?: string;
 };
 
 export type CreateBookingBody = Omit<Booking, 'id'>;

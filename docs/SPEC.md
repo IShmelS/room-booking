@@ -31,7 +31,7 @@ All dates and times are in the time zone of the office, not of the browser. "Now
 | BR-10 | A booking with a start equal to now or before now is view-only: no edit, no delete. |
 | BR-11 | An edit can change the date, and the room in the same office. The other rules apply to the new date and room. |
 | BR-12 | Weekends are valid. Future dates have no limit. |
-| BR-13 | Title is required, 2 to 100 characters after trim. The trimmed title is saved. |
+| BR-13 | Title is optional. An absent title, an empty title and a title of spaces only mean no title, and no title is saved. A given title has 2 to 100 characters after trim, and the trimmed title is saved. For a booking with no title, the UI shows `Сотрудник #1 HH:mm`, where HH:mm is the start. In a PATCH, an empty title removes the title. |
 | BR-14 | Equal titles are valid. No title text is forbidden. |
 | BR-15 | An edit cannot change the office. |
 
@@ -55,7 +55,7 @@ Working hours are 09:00-18:00. If a case gives no other data, the date is in the
 | BR-10, booking today 10:00-11:00 | Edit or delete, now 09:59 | Edit or delete, now 10:00, 10:30 or 11:00 |
 | BR-11 | Move to a free room of the same office | Move to a past date; move to a room where the time is occupied |
 | BR-12 | Saturday or Sunday in the future | |
-| BR-13 | `" AB "`, saved as `"AB"`; 100 characters | Empty; spaces only; `" A "`; 101 characters |
+| BR-13 | `" AB "`, saved as `"AB"`; 100 characters; absent, empty or spaces only, saved with no title | `" A "`; 101 characters |
 | BR-15 | | Move to a room of the other office |
 
 - Time zone, office in UTC+4: at 23:00 UTC on 23 December, today is 24 December and 23 December is a past date.
@@ -97,7 +97,7 @@ type Booking = {
   date: string;  // YYYY-MM-DD
   start: string; // HH:mm
   end: string;   // HH:mm
-  title: string;
+  title?: string;
 };
 
 type CreateBookingBody = Omit<Booking, 'id'>;
