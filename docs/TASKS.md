@@ -76,6 +76,7 @@ Files: `src/components/` for the form and the delete dialog, `src/App.tsx`.
   - An end time that overlaps another booking has the mark "(пересекается)". The mark "(занято)" is only for a start time. The selected option has no mark, because the closed field is too narrow; the field error explains it.
   - The hint about the locked header is under the form heading.
 - Delete needs a confirmation. After a failed delete the booking stays and the dialog shows the error.
+- The title is optional (BR-13). The title field has the label "Название (необязательно)" and no `required`. The error for 1 character is "Введите от 2 до 100 символов или оставьте поле пустым." The form of a booking without a title shows an empty field. `bookingTitle` gives the text in the scale, the delete dialog and the toasts.
 
 ## T6 Dev/QA panel
 
