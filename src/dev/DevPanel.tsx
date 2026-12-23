@@ -3,6 +3,7 @@ import { currentInstant, onClockChange, setInstant } from '../clock'
 import { officeNow } from '../domain/time'
 import { getControls, onControlsChange, resetData, setControls, type Controls } from '../mocks/controls'
 import { offices } from '../mocks/seed'
+import button from '../components/button.module.css'
 import styles from './DevPanel.module.css'
 
 export const RESET_DONE = 'room-booking:reset-done'
@@ -98,12 +99,12 @@ export function DevPanel({ resetDone }: { resetDone: boolean }) {
               Сейчас, время офиса
               <input type="datetime-local" required value={when} onChange={(e) => setWhen(e.target.value)} />
             </label>
-            <button className="btn">Установить время</button>
-            <button className="btn" type="button" disabled={!moved} onClick={realTime}>
+            <button className={button.btn}>Установить время</button>
+            <button className={button.btn} type="button" disabled={!moved} onClick={realTime}>
               Вернуть реальное время
             </button>
           </form>
-          <button className="btn" type="button" onClick={reset}>
+          <button className={button.btn} type="button" onClick={reset}>
             Сбросить данные
           </button>
         </div>
