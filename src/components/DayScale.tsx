@@ -94,12 +94,14 @@ export function DayScale({ office, date, now, segments, selection, heading, onSl
         const time = `${booking.start}–${booking.end}`
         const title = bookingTitle(booking)
         const moved = selection?.start !== booking.start || selection.end !== booking.end
+        const cut = selection && selection.start > booking.start && selection.start < booking.end
         const classes = [
           styles.bk,
           state === 'ongoing' && styles.live,
           state === 'finished' && styles.past,
           end - start === 30 && styles.short,
           selection?.bookingId === booking.id && moved && styles.sel,
+          cut && styles.cut,
         ]
         return (
           <Row

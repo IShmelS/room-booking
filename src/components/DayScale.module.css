@@ -12,6 +12,11 @@
 button.bk { cursor: pointer; }
 button.bk:hover { background: #c1dce5; }
 .past { border-color: var(--edge); background: var(--hatch); color: var(--muted); }
+/* The text covers the line of the frame. */
+.time, .name { position: relative; z-index: 2; background: inherit; }
+.past > .time, .past > .name { background: none; }
+/* The frame starts in the middle of this booking: its label gets a free place on the right. */
+.cut { padding-right: 96px; }
 .live { border-color: var(--saffron); background: var(--saffron-tint); }
 .live > * { position: relative; z-index: 3; background: var(--saffron-tint); } /* text stays readable over the now line */
 /* The place of the edited booking before the change. */
@@ -23,9 +28,9 @@ button.bk:hover { background: #c1dce5; }
 .tag { font-size: 13px; line-height: 1.3; padding: 1px 6px; border-radius: 3px; background: var(--surface); color: var(--ink); }
 .live > .tag, .nowline .tag { background: var(--saffron); font-weight: 600; }
 /* Around the rows, over the bookings and under the now line. The label is on the top line of the frame, between two lines of text. */
-.pick { grid-column: 2; position: relative; z-index: 1; margin: -2px -4px; border: 3px dashed var(--petrol); border-radius: 6px; background: rgb(11 92 115 / .07); pointer-events: none; }
+.pick { grid-column: 2; position: relative; z-index: 1; margin: -2px -4px; border: 3px dashed var(--petrol); border-radius: 6px; pointer-events: none; }
 .pick span { position: absolute; right: 8px; top: -11px; padding: 0 6px; border-radius: 3px; background: var(--petrol); color: #fff; font-size: 13px; line-height: 19px; }
-.bad { border-color: var(--red); background: none; }
+.bad { border-color: var(--red); }
 .bad span { background: var(--red); }
 .nowline { grid-column: 1 / -1; position: relative; pointer-events: none; z-index: 2; } /* sits in its own 30-minute row */
 .nowline i { position: absolute; left: 0; right: 0; top: var(--p); border-top: 2px solid var(--ink); }
