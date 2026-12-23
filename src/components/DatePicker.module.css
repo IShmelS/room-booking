@@ -1,0 +1,35 @@
+.trigger { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--control); padding: 0 10px; background: var(--surface); border: 1px solid var(--edge); border-radius: 4px; font-size: var(--control-text); text-align: left; white-space: nowrap; cursor: pointer; }
+.trigger svg { flex: none; color: var(--muted); }
+.trigger:hover { border-color: var(--ink); }
+.trigger[aria-invalid='true'] { border: 2px solid var(--red); }
+.trigger:disabled { background: var(--locked); border-color: var(--line); color: var(--muted); cursor: not-allowed; }
+
+/* A browser without anchor positioning shows the calendar in the centre, above the dev panel bar. */
+.calendar { --gap: 6px; position: fixed; inset: 0 0 var(--dev-bar, 0px); margin: auto; width: max-content; height: max-content; max-height: calc(100dvh - var(--dev-bar, 0px) - 2 * var(--gap)); overflow: auto; padding: 10px; background: var(--surface); color: var(--ink); border: 1px solid var(--edge); border-radius: 6px; box-shadow: 0 8px 24px rgb(21 48 58 / .22); }
+
+@supports (position-area: bottom) {
+  .calendar { position-area: bottom span-all; inset: auto; margin: var(--gap) 8px calc(var(--gap) + var(--dev-bar, 0px)); position-try-fallbacks: --above, --pinned; }
+}
+@position-try --above { position-area: top span-all; margin: var(--gap) 8px; }
+/* No room below and no room above: at the bottom of the screen, over the button. */
+@position-try --pinned { position-area: none; inset: auto 0 calc(var(--gap) + var(--dev-bar, 0px)); margin: 0 auto; }
+
+.head { display: flex; align-items: center; justify-content: space-between; }
+.month { font-weight: 600; }
+.month::first-letter { text-transform: uppercase; }
+.step { display: grid; place-items: center; width: var(--control); height: var(--control); padding: 0; background: none; border: 0; border-radius: 4px; cursor: pointer; }
+.step:hover { background: var(--petrol-tint); }
+.step[aria-disabled='true'] { background: none; color: var(--edge); cursor: not-allowed; }
+
+.grid { border-collapse: collapse; }
+.grid th { height: 28px; padding: 0; color: var(--muted); font-size: 13px; font-weight: 400; }
+.grid td { padding: 0; }
+.date { position: relative; display: block; width: var(--control); height: var(--control); padding: 0; background: none; border: 0; border-radius: 4px; font-size: var(--control-text); font-variant-numeric: tabular-nums; cursor: pointer; }
+.date:hover { background: var(--petrol-tint); }
+.date:focus-visible { z-index: 1; }
+.outside { color: var(--muted); }
+.date:disabled { background: none; color: var(--edge); text-decoration: line-through; cursor: not-allowed; }
+.date[aria-selected='true'] { background: var(--ink); color: #fff; font-weight: 600; }
+/* Saffron marks "today" here and on the "Сегодня" button. */
+.date[aria-current]::after { content: ''; position: absolute; left: 25%; right: 25%; bottom: 4px; border-bottom: 3px solid var(--saffron); }
+.today { width: 100%; margin-top: 4px; }

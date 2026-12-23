@@ -4,6 +4,11 @@
   --red: #a3262a; --red-tint: #fbe6e5;
   --hatch: repeating-linear-gradient(135deg, #e6ecee 0 6px, #dbe3e6 6px 8px);
   --sign: 'Segoe UI', system-ui, sans-serif;
+  /* The height and the text of a control: for a mouse here, for touch below. */
+  --control: 36px; --control-text: 15px;
+}
+@media (pointer: coarse), (max-width: 767.98px) {
+  :root { --control: 44px; --control-text: 16px; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.45 'Segoe UI', system-ui, sans-serif; }
