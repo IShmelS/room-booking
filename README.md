@@ -33,7 +33,7 @@ The demo has a dark DEV bar at the bottom. Click it to open the panel. In the pa
 - set the current office time (UTC+4);
 - reset the data.
 
-The 500 and the network failure occur one time.
+The 500 and the network failure occur one time. A change in another tab also loads the list, so it can use up the failure for the next load.
 
 **409 conflict**
 
