@@ -26,7 +26,9 @@ export function DeleteDialog({ booking, onKeep, onDeleted }: Props) {
   useEffect(() => {
     if (!dialog.current!.open) dialog.current!.showModal()
   }, [])
-  useEffect(() => failure.current?.focus(), [removal.error])
+  useEffect(() => {
+    failure.current?.focus()
+  }, [removal.error])
 
   return (
     <dialog

@@ -44,6 +44,11 @@ export function BookingForm({ booking, office, day, now, updatedAt }: Props) {
   const element = useRef<HTMLFormElement>(null)
   const saveButton = useRef<HTMLButtonElement>(null)
 
+  // The focus on the title can leave the heading above the screen.
+  useEffect(() => {
+    element.current?.scrollIntoView({ block: 'nearest' })
+  }, [])
+
   // After a failed submit: the banner, or else the first field with an error.
   useEffect(() => {
     element.current?.querySelector<HTMLElement>('[role=alert], [aria-invalid=true]')?.focus()
