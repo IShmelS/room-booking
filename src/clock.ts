@@ -3,7 +3,7 @@ const listeners = new Set<() => void>()
 
 /** The one clock of the app: the UI and the mock server read it. The dev/QA panel can move it. */
 export function currentInstant(): Date {
-  return new Date(Date.now() + Number(globalThis.sessionStorage?.getItem(KEY) ?? 0))
+  return new Date(Date.now() + (Number(globalThis.sessionStorage?.getItem(KEY)) || 0))
 }
 
 /** `null` brings back the real time. */

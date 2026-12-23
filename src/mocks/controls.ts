@@ -18,7 +18,11 @@ const KEY = 'room-booking:controls'
 const defaults: Controls = { write: null, read: null, delay: import.meta.env.MODE === 'test' ? 0 : 400 }
 
 export function getControls(): Controls {
-  return { ...defaults, ...JSON.parse(globalThis.sessionStorage?.getItem(KEY) ?? '{}') }
+  try {
+    return { ...defaults, ...JSON.parse(globalThis.sessionStorage?.getItem(KEY) ?? '{}') }
+  } catch {
+    return { ...defaults } // Corrupt.
+  }
 }
 
 export function setControls(changes: Partial<Controls>): void {
