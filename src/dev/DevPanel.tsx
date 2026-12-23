@@ -48,24 +48,22 @@ function activeSettings({ write, read, delay }: Controls, moved: boolean, instan
 }
 
 /**
- * `--dev-bar` is the height of the closed bar: the toasts stay above it.
+ * `--dev-bar` is the height of the panel, open or closed: the toasts stay above it.
  * The scroll padding keeps the focused element of the app out from behind the panel.
  */
 function useBarHeight() {
-  const bar = useRef<HTMLElement>(null)
+  const ref = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
-    const summary = bar.current!
-    const panel = summary.parentElement!
+    const panel = ref.current!
     const root = document.documentElement.style
     const observer = new ResizeObserver(() => {
-      root.setProperty('--dev-bar', `${summary.offsetHeight + panel.clientTop}px`)
+      root.setProperty('--dev-bar', `${panel.offsetHeight}px`)
       root.scrollPaddingBottom = `${panel.offsetHeight + 8}px`
     })
-    observer.observe(summary)
     observer.observe(panel)
     return () => observer.disconnect()
   }, [])
-  return bar
+  return ref
 }
 
 export function DevPanel({ resetDone }: { resetDone: boolean }) {
@@ -75,7 +73,7 @@ export function DevPanel({ resetDone }: { resetDone: boolean }) {
   const [when, setWhen] = useState(movedTime)
   const [toast, setToast] = useState('')
   const instant = useInstant()
-  const bar = useBarHeight()
+  const panelRef = useBarHeight()
   const timeField = useRef<HTMLInputElement>(null)
   const active = activeSettings(controls, moved, instant)
 
@@ -102,8 +100,8 @@ export function DevPanel({ resetDone }: { resetDone: boolean }) {
 
   return (
     <>
-      <details className={styles.dev}>
-        <summary ref={bar} className={active.length ? styles.active : undefined}>
+      <details ref={panelRef} className={styles.dev}>
+        <summary className={active.length ? styles.active : undefined}>
           <span className={styles.badge}>DEV</span>
           <span className={styles.title}>Панель разработчика и QA</span>
           <span className={styles.status}>{active.join(' · ') || 'всё как обычно'}</span>
