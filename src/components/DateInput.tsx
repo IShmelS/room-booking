@@ -5,7 +5,8 @@ type Props = { id: string; value: string; disabled?: boolean; onChange: (date: s
 /** A typed date applies on blur or Enter, a date from the calendar popup at once. */
 export function DateInput({ value, onChange, ...rest }: Props) {
   const input = useRef<HTMLInputElement>(null)
-  const typing = useRef(false)
+  // True only while a key is down. A change without a key is a pick in the calendar popup.
+  const keyed = useRef(false)
 
   useLayoutEffect(() => {
     input.current!.value = value
@@ -13,7 +14,6 @@ export function DateInput({ value, onChange, ...rest }: Props) {
 
   const apply = () => {
     const el = input.current!
-    typing.current = false
     // Empty, incomplete (a half-typed year is 0002) or a year of more than 4 digits: keep the old date.
     if (el.value.length === 10 && el.value >= '1000' && el.value !== value) onChange(el.value)
     else el.value = value
@@ -27,13 +27,17 @@ export function DateInput({ value, onChange, ...rest }: Props) {
       defaultValue={value}
       onKeyDown={(e) => {
         if (e.key === 'Enter') apply()
-        else if (/^(\d|Arrow(Up|Down)|Backspace|Delete)$/.test(e.key) && !e.altKey) typing.current = true
+        else keyed.current = true
+      }}
+      onKeyUp={() => {
+        keyed.current = false
       }}
       onChange={() => {
-        if (!typing.current) apply()
+        if (!keyed.current) apply()
       }}
       onBlur={() => {
-        if (typing.current) apply()
+        keyed.current = false
+        apply()
       }}
     />
   )
