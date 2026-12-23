@@ -7,7 +7,7 @@
 
 @media (min-width: 800px) {
   .split { grid-template-columns: minmax(0, 1fr) 350px; gap: 28px; }
-  .panel { grid-area: 1 / 2; position: sticky; top: 16px; padding: 20px; }
+  .panel { grid-area: 1 / 2; position: sticky; top: 16px; padding: 20px; max-height: calc(100dvh - 32px - var(--dev-bar, 0px)); overflow-y: auto; }
   .view { grid-area: 1 / 1; min-width: 0; }
 }
 
