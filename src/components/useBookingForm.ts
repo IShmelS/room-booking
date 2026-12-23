@@ -52,7 +52,7 @@ export function useBookingForm({ office, heading, onSaved, draft }: Options) {
 
   useEffect(() => {
     if (!toast.text) return
-    const timer = setTimeout(() => setToast({ text: '' }), 3500)
+    const timer = setTimeout(() => setToast({ text: '' }), 6000)
     return () => clearTimeout(timer)
   }, [toast])
 
