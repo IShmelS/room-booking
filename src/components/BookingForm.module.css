@@ -1,8 +1,8 @@
 .form { display: grid; gap: 14px; }
 .form h3 { font-size: 20px; margin: 0; }
 .hint { color: var(--muted); font-size: 14px; }
-.error { color: var(--red); font-size: 14px; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.error { color: var(--red); font-size: 14px; overflow-wrap: anywhere; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .actions button { padding: 0 12px; }
 .delete { margin-left: auto; }

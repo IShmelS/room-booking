@@ -109,7 +109,8 @@ export function BookingForm({ booking, office, day, now, updatedAt }: Props) {
           // The state is one render late for a fast second click: the attribute is not.
           saveButton.current!.dataset.sent = 'true'
           saveButton.current!.focus() // the fields are disabled during the request
-          void booking.submit().finally(() => delete saveButton.current?.dataset.sent)
+          const date = element.current!.querySelector<HTMLInputElement>('#f-date')!.value
+          void booking.submit(date).finally(() => delete saveButton.current?.dataset.sent)
         }}
       >
         <h3 id="form-heading">{original ? 'Изменить бронь' : 'Новая бронь'}</h3>
@@ -157,6 +158,7 @@ export function BookingForm({ booking, office, day, now, updatedAt }: Props) {
           <label htmlFor="f-date">Дата</label>
           <DateInput
             id="f-date"
+            keepInvalid
             min={now.date}
             required
             value={values.date}
@@ -195,7 +197,11 @@ export function BookingForm({ booking, office, day, now, updatedAt }: Props) {
               type="button"
               className={`${button.danger} ${styles.delete}`}
               aria-disabled={isSubmitting}
-              onClick={() => !isSubmitting && setDeleting(true)}
+              onClick={(e) => {
+                if (isSubmitting) return
+                e.currentTarget.focus() // a mouse click gives no focus here, and the dialog returns it on close
+                setDeleting(true)
+              }}
             >
               Удалить
             </button>

@@ -98,6 +98,7 @@ export function Schedule({ offices, office, room, now, onOffice, onRoom }: Props
               past={past}
               free={free && hhmm(free.start)}
               editable={bookings.some((b) => bookingState(b, now) === 'upcoming')}
+              heading={heading}
               onSlot={onSlot}
             />
           )}

@@ -9,7 +9,7 @@ import { defaultEnd, endOptions, type Day } from '../domain/options'
 import { bookingState, officeNow } from '../domain/time'
 import { bookingTitle } from '../domain/title'
 import { TITLE_MAX, validateBooking } from '../domain/validate'
-import { problemOf, span, type Problem } from './bookingText'
+import { isFullDate, problemOf, span, type Problem } from './bookingText'
 
 /** All values of the form are here (in React Hook Form). An empty title is no title. */
 export type Values = { title: string; roomId: string; date: string; start: string; end: string }
@@ -19,14 +19,20 @@ function changes(original: Booking, values: Values): UpdateBookingBody {
   const saved: Values = { ...original, title: original.title ?? '' }
   const next: Values = { ...values, title: values.title.trim() }
   const keys = ['title', 'roomId', 'date', 'start', 'end'] as const
-  return Object.fromEntries(keys.filter((key) => next[key] !== saved[key]).map((key) => [key, next[key]]))
+  // Start and end go together: another user can have moved the booking, and the server must check what is in the form.
+  const moved = next.start !== saved.start || next.end !== saved.end
+  return Object.fromEntries(
+    keys
+      .filter((key) => next[key] !== saved[key] || (moved && (key === 'start' || key === 'end')))
+      .map((key) => [key, next[key]]),
+  )
 }
 
 type Options = {
   office: Office
   /** Takes the focus after a save or a delete. */
   heading: RefObject<HTMLElement | null>
-  onSaved: (values: Values) => void
+  onSaved: (booking: Booking) => void
 }
 
 export function useBookingForm({ office, heading, onSaved }: Options) {
@@ -34,12 +40,12 @@ export function useBookingForm({ office, heading, onSaved }: Options) {
   /** Set while the form is open. `original` is the edited booking, `opener` gets the focus back. */
   const [open, setOpen] = useState<{ original?: Booking; opener?: string }>()
   const [problem, setProblem] = useState<{ code: Problem; at: number }>()
-  const [toast, setToast] = useState('')
+  const [toast, setToast] = useState({ text: '' }) // an object: each toast restarts the timer
   const original = open?.original
 
   useEffect(() => {
-    if (!toast) return
-    const timer = setTimeout(() => setToast(''), 3500)
+    if (!toast.text) return
+    const timer = setTimeout(() => setToast({ text: '' }), 3500)
     return () => clearTimeout(timer)
   }, [toast])
 
@@ -102,18 +108,19 @@ export function useBookingForm({ office, heading, onSaved }: Options) {
   }
 
   const send = form.handleSubmit(async (sent) => {
+    let saved: Booking
     try {
-      await save.mutateAsync(sent)
+      saved = await save.mutateAsync(sent)
     } catch (error) {
       const code = problemOf(error)
       setProblem({ code, at: Date.now() })
-      if (code === 'CONFLICT' || code === 'NOT_FOUND' || code === 'NETWORK') void refresh()
+      if (code !== 'INTERNAL' && code !== 'READ_ONLY') void refresh()
       return
     }
-    onSaved(sent)
+    onSaved(saved) // the server has the truth: another user can have moved the booking
     await refresh() // the form stays busy until the list has the saved booking
-    const name = bookingTitle({ title: sent.title.trim() })
-    setToast(original ? `Изменения в брони «${name}» сохранены` : `Бронь «${name}» создана`)
+    const name = bookingTitle(saved)
+    setToast({ text: original ? `Изменения в брони «${name}» сохранены` : `Бронь «${name}» создана` })
     leave()
   }, (errors) => {
     // The list is where the conflict comes from. Another user can have freed the time since.
@@ -121,9 +128,12 @@ export function useBookingForm({ office, heading, onSaved }: Options) {
   })
 
   /** The old banner goes first: this submit can fail before a request. */
-  const submit = () => {
+  const submit = async (dateText: string) => {
     setProblem(undefined)
-    return send()
+    if (isFullDate(dateText)) return send()
+    // `values.date` still has the old date: do not save on it.
+    form.setError('date', { message: 'Введите дату полностью, например 24.12.2026.' })
+    document.getElementById('f-date')?.focus()
   }
 
   return {
@@ -132,7 +142,7 @@ export function useBookingForm({ office, heading, onSaved }: Options) {
     values,
     form,
     problem,
-    toast,
+    toast: toast.text,
     submit,
     create(day: Day, from: string) {
       const end = defaultEnd(day, from) ?? endOptions(day, from)[0].time
@@ -156,7 +166,7 @@ export function useBookingForm({ office, heading, onSaved }: Options) {
     close: () => leave(open?.opener),
     async deleted() {
       await refresh()
-      setToast(`Бронь «${bookingTitle(original!)}» удалена`)
+      setToast({ text: `Бронь «${bookingTitle(original!)}» удалена` })
       leave()
     },
   }
