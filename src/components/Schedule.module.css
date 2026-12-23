@@ -1,0 +1,12 @@
+.day { font-size: 28px; margin-bottom: 14px; }
+.day::first-letter { text-transform: uppercase; }
+/* The panel is first in the DOM. The grid puts it on the right on wide screens. */
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px; min-width: 0; }
+.idle { display: grid; gap: 14px; }
+
+@media (min-width: 800px) {
+  .split { grid-template-columns: minmax(0, 1fr) 350px; gap: 28px; }
+  .panel { grid-area: 1 / 2; position: sticky; top: 16px; padding: 20px; }
+  .view { grid-area: 1 / 1; min-width: 0; }
+}
