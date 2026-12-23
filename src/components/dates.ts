@@ -29,6 +29,8 @@ export const dateText = (date: string, today: string) => {
 
 /** "четверг, 24 декабря 2026 г." */
 export const fullDate = formatter({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+/** "четверг, 24 декабря" */
+export const dayName = formatter({ weekday: 'long', day: 'numeric', month: 'long' })
 /** "24 декабря" */
 export const dayAndMonth = formatter({ day: 'numeric', month: 'long' })
 /** "декабрь 2026" */
