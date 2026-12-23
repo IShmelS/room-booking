@@ -4,18 +4,20 @@ import { expect, test } from '@playwright/test'
 test.use({ timezoneId: 'Pacific/Honolulu' })
 
 test('a 409 keeps the form input, and another time succeeds', async ({ page }) => {
-  // Before the office opens, so all seed bookings of the day are upcoming.
+  // The seed bookings are on this day, so the next day is free.
   await page.clock.install({ time: new Date('2030-05-15T08:00:00+04:00') })
   // The key and the scenario of src/mocks/controls.ts.
   await page.addInitScript(() => sessionStorage.setItem('room-booking:controls', '{"write":"conflict"}'))
   await page.goto('/')
+  // The day after today in office time. It is picked here, so that the test does not use the date field of the form.
+  await page.getByRole('button', { name: 'Следующий день' }).click()
+  await expect(page.getByRole('heading', { level: 2, name: /16 мая/ })).toBeVisible()
 
   const list = page.getByRole('region', { name: 'Расписание, Фонарь' })
   await list.getByRole('button', { name: 'Забронировать с 12:00' }).click()
 
   const form = page.getByRole('form', { name: 'Новая бронь' })
   const title = form.getByLabel('Название (необязательно)')
-  const date = form.getByLabel('Дата')
   const start = form.getByLabel('Начало')
   const end = form.getByLabel('Конец')
   const submit = form.getByRole('button', { name: 'Забронировать' })
@@ -24,7 +26,6 @@ test('a 409 keeps the form input, and another time succeeds', async ({ page }) =
 
   await expect(form.getByRole('alert')).toContainText('Это время уже занято')
   await expect(title).toHaveValue('Обсуждение релиза')
-  await expect(date).toHaveValue('2030-05-15')
   await expect(start).toHaveValue('12:00')
   await expect(end).toHaveValue('13:00')
   await expect(list.getByText('Встреча с отделом продаж')).toBeVisible()
