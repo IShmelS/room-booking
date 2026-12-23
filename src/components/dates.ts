@@ -3,9 +3,11 @@ import utc from 'dayjs/plugin/utc'
 
 dayjs.extend(utc)
 
-/** All dates are YYYY-MM-DD, and all date math is in UTC: no time zone can move a day. */
-export const addTo = (date: string, count: number, unit: 'day' | 'month') =>
-  dayjs.utc(date).add(count, unit).format('YYYY-MM-DD')
+/** All dates are YYYY-MM-DD, and all date math is in UTC: no time zone can move a day. The last date is 31.12.9999. */
+export const addTo = (date: string, count: number, unit: 'day' | 'month') => {
+  const next = dayjs.utc(date).add(count, unit)
+  return next.year() > 9999 ? '9999-12-31' : next.format('YYYY-MM-DD')
+}
 
 /** 0 is Monday. */
 export const weekday = (date: string) => (dayjs.utc(date).day() + 6) % 7
