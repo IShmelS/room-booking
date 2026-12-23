@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import type { Booking, Office } from '../api/types'
 import { endOptions, startOptions, type Day, type TimeOption } from '../domain/options'
 import type { Now } from '../domain/time'
-import { bookingTitle } from '../domain/title'
 import { validateBooking } from '../domain/validate'
 import styles from './BookingForm.module.css'
-import { span, type Problem } from './bookingText'
+import { namedAs, span, type Problem } from './bookingText'
 import button from './button.module.css'
 import { DatePicker } from './DatePicker'
 import { DeleteDialog } from './DeleteDialog'
+import { hasDraft } from './draft'
 import fields from './field.module.css'
 import { Icon } from './Icon'
 import status from './Status.module.css'
@@ -56,13 +56,16 @@ export function BookingForm({ booking, office, day, now, updatedAt }: Props) {
   }, [submitCount])
 
   let banner = problem && problem.code !== 'CONFLICT' ? BANNERS[problem.code] : undefined
+  if (problem?.code === 'NETWORK' && hasDraft()) {
+    banner = [BANNERS.NETWORK[0], 'Черновик сохранён. Проверьте соединение и отправьте ещё раз. Кнопка «Закрыть» удалит черновик.']
+  }
   if (problem?.code === 'CONFLICT') {
     const result = validateBooking(values, office, day.bookings, now, day.editId)
     const other: Booking | undefined = result.ok ? undefined : result.conflict
     banner = [
       'Это время уже занято. Выберите другое.',
       [
-        other && `Его занимает «${bookingTitle(other)}», ${span(other)}.`,
+        other && `Его занимает ${other.title ? '' : 'бронь '}${namedAs(other)}, ${span(other)}.`,
         updatedAt > problem.at && 'Расписание обновлено.',
         'Остальные данные остались в форме.',
       ]
@@ -119,6 +122,12 @@ export function BookingForm({ booking, office, day, now, updatedAt }: Props) {
           <div id="f-banner" className={status.fail} role="alert" tabIndex={-1}>
             <strong>{banner[0]}</strong>
             {banner[1]}
+          </div>
+        )}
+        {booking.restored && (
+          <div className={status.note} role="status">
+            <strong>Черновик восстановлен</strong>
+            Данные ещё не сохранены. Проверьте их и отправьте. Кнопка «Закрыть» удалит черновик.
           </div>
         )}
         <div className={fields.field}>

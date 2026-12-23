@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { getOffices } from './api/client'
 import styles from './App.module.css'
+import { readDraft, type Draft } from './components/draft'
 import { Schedule } from './components/Schedule'
 import { Failure, Loading } from './components/Status'
 import { officeNow } from './domain/time'
@@ -19,6 +20,13 @@ export function App() {
   // No id: the first office, and the first room of the office.
   const [place, setPlace] = useState<{ officeId?: string; roomId?: string }>({})
   const instant = useInstant()
+  // Read once, when the offices are there to check it. A draft has priority over the first screen.
+  const [restored, setRestored] = useState<{ draft?: Draft }>()
+  if (offices.data && !restored) {
+    const draft = readDraft(offices.data)
+    setRestored({ draft })
+    if (draft) setPlace({ officeId: draft.officeId, roomId: draft.values.roomId })
+  }
   const heading = useRef<HTMLHeadingElement>(null)
 
   const office = offices.data?.find((o) => o.id === place.officeId) ?? offices.data?.[0]
@@ -46,6 +54,7 @@ export function App() {
           office={office}
           room={office.rooms.find((r) => r.id === place.roomId) ?? office.rooms[0]}
           now={now}
+          draft={restored?.draft}
           onOffice={(officeId) => setPlace({ officeId })}
           onRoom={(roomId) => setPlace({ officeId: office.id, roomId })}
         />
