@@ -1,0 +1,13 @@
+:root {
+  --ground: #eef3f5; --surface: #fff; --ink: #15303a; --muted: #48606a; --line: #c3d0d5; --edge: #6f8790; --locked: #e3eaed;
+  --petrol: #0b5c73; --petrol-tint: #d5e8ee; --saffron: #f2b632; --saffron-tint: #fff1c9;
+  --red: #a3262a; --red-tint: #fbe6e5;
+  --hatch: repeating-linear-gradient(135deg, #e6ecee 0 6px, #dbe3e6 6px 8px);
+  --sign: 'Segoe UI', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.45 'Segoe UI', system-ui, sans-serif; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--sign); font-weight: 600; line-height: 1.15; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--petrol); outline-offset: 2px; }
