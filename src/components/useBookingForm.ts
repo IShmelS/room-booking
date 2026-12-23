@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useForm, useWatch, type FieldErrors, type Resolver } from 'react-hook-form'
 import { flushSync } from 'react-dom'
 import { createBooking, updateBooking } from '../api/client'
@@ -10,6 +10,9 @@ import { bookingState, officeNow } from '../domain/time'
 import { TITLE_MAX, validateBooking } from '../domain/validate'
 import { namedAs, problemOf, span, type Problem } from './bookingText'
 import { hasDraft, removeDraft, writeDraft, type Draft } from './draft'
+
+/** Tells the other tabs that the bookings changed. */
+export const BOOKINGS_CHANNEL = 'room-booking:bookings'
 
 /** All values of the form are here (in React Hook Form). An empty title is no title. */
 export type Values = { title: string; roomId: string; date: string; start: string; end: string }
@@ -57,7 +60,21 @@ export function useBookingForm({ office, heading, onSaved, draft }: Options) {
   }, [toast])
 
   const bookingsOn = (date: string) => client.getQueryData<Booking[]>(['bookings', date]) ?? []
-  const refresh = () => client.invalidateQueries({ queryKey: ['bookings'] })
+  // One channel to send and to listen: it gets no message of its own, and a received message sends nothing.
+  const channel = useRef<BroadcastChannel>(null)
+  useEffect(() => {
+    const tabs = new BroadcastChannel(BOOKINGS_CHANNEL)
+    tabs.onmessage = () => void client.invalidateQueries({ queryKey: ['bookings'] })
+    channel.current = tabs
+    return () => {
+      channel.current = null
+      tabs.close()
+    }
+  }, [client])
+  const refresh = () => {
+    channel.current?.postMessage(null)
+    return client.invalidateQueries({ queryKey: ['bookings'] })
+  }
 
   const resolver: Resolver<Values> = (values) => {
     const now = officeNow(currentInstant(), office)

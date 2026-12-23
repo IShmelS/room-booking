@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type SubmitEvent } from 'react'
 import { currentInstant, onClockChange, setInstant } from '../clock'
+import { BOOKINGS_CHANNEL } from '../components/useBookingForm'
 import { officeNow } from '../domain/time'
 import { getControls, onControlsChange, resetData, setControls, type Controls } from '../mocks/controls'
 import { offices } from '../mocks/seed'
@@ -23,6 +24,7 @@ function movedTime(): string {
 /** All `room-booking:` keys of the session go: the controls, the clock and the draft. The reload closes the form. */
 function reset() {
   resetData()
+  new BroadcastChannel(BOOKINGS_CHANNEL).postMessage(null) // the other tabs load the seed
   Object.keys(sessionStorage)
     .filter((key) => key.startsWith('room-booking:'))
     .forEach((key) => sessionStorage.removeItem(key))
