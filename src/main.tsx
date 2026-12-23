@@ -6,6 +6,9 @@ import { worker } from './mocks/browser'
 
 const root = createRoot(document.getElementById('root')!)
 
+// The dev server and the demo build only (D61): the default build drops the import.
+if (import.meta.env.MODE !== 'production') void import('./dev/mount').then((dev) => dev.mountDevPanel())
+
 // 'always': the mock answers offline too, and a paused request would show no error.
 const queryClient = new QueryClient({
   defaultOptions: {
