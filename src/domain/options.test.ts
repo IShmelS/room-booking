@@ -44,6 +44,12 @@ test('BR-6, BR-8: start options mark past and occupied times; past wins', () => 
   })
 })
 
+test('BR-8: a future date has no past start, also before the time of now', () => {
+  const options = startOptions(day(), { date: TODAY, time: '12:00' })
+
+  expect(options.every((o) => !o.unavailable)).toBe(true)
+})
+
 test('BR-9: all start options of a past date are past', () => {
   const options = startOptions({ ...day(), date: '2026-12-22' }, now)
 

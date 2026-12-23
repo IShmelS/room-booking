@@ -29,6 +29,7 @@ const valid: Case[] = [
   ['BR-7', 'edit moves over itself', candidate('10:30', '11:30'), edit],
   ['BR-7', 'edit of the title only', candidate('10:00', '11:00', { title: 'New title' }), edit],
   ['BR-8', 'start 10:00, now 10:00', today('10:00', '11:00'), { now: at('10:00') }],
+  ['BR-8', 'future date, start earlier than the time of now', candidate('10:00', '11:00'), { now: at('12:00') }],
   ['BR-11', 'edit moves to a free room', candidate('10:00', '11:00', { roomId: 'b' }), edit],
   ['BR-12', 'future Saturday', candidate('10:00', '11:00', { date: '2026-12-26' })],
   ['BR-12', 'future Sunday', candidate('10:00', '11:00', { date: '2026-12-27' })],
@@ -107,6 +108,12 @@ test('BR-6: 422 comes before 409', () => {
   expect(result).toMatchObject({ ok: false, code: 'VALIDATION' })
 })
 
+test('BR-6: a title error also reports the conflict', () => {
+  const result = validateBooking(candidate('10:00', '11:00', { title: '' }), office, [own], now)
+
+  expect(result).toMatchObject({ ok: false, code: 'VALIDATION', conflict: own })
+})
+
 test('BR-8 with BR-10: at 10:00 a booking 10:00-11:00 is created and is view-only at once', () => {
   const result = validateBooking(today('10:00', '11:00'), office, [], at('10:00'))
 
@@ -126,11 +133,13 @@ test.each([
   ['BR-1', 'time with seconds', { ...base, end: '11:00:00' }, ['end']],
   ['BR-5', 'time is a number', { ...base, start: 1000 }, ['start']],
   ['BR-9', 'date in another format', { ...base, date: '24.12.2026' }, ['date']],
-  ['BR-9', 'impossible date', { ...base, date: '2026-02-30' }, ['date']],
+  ['BR-9', 'impossible date', { ...base, date: '2027-02-30' }, ['date']],
   ['BR-13', 'title is a number', { ...base, title: 12 }, ['title']],
   ['BR-15', 'roomId is an array', { ...base, roomId: ['a'] }, ['roomId']],
 ])('%s malformed input: %s', (_br, _name, input, fields) => {
   const result = validateBooking(input, office, [], now)
 
-  expect(!result.ok && result.code === 'VALIDATION' && result.errors.map((e) => e.field)).toEqual(fields)
+  expect(!result.ok && result.code === 'VALIDATION' && result.errors.map((e) => `${e.rule} ${e.field}`)).toEqual(
+    fields.map((field) => `INPUT ${field}`),
+  )
 })

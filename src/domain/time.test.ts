@@ -6,6 +6,17 @@ test('time zone: at 23:00 UTC on 23 December, the office in UTC+4 is on 24 Decem
   expect(officeNow(new Date('2026-12-23T23:00:00Z'), office)).toEqual({ date: '2026-12-24', time: '03:00' })
 })
 
+test('time zone: a daylight saving gap of the browser zone does not move the office time', () => {
+  const browserZone = process.env.TZ
+  process.env.TZ = 'Europe/Berlin' // 02:00 on 29 March 2026 does not exist there
+  try {
+    expect(officeNow(new Date('2026-03-28T22:00:00Z'), office)).toEqual({ date: '2026-03-29', time: '02:00' })
+  } finally {
+    if (browserZone === undefined) delete process.env.TZ
+    else process.env.TZ = browserZone
+  }
+})
+
 test.each([
   ['BR-10', '09:59', 'upcoming'],
   ['BR-10', '10:00', 'ongoing'],

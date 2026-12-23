@@ -14,7 +14,8 @@ export type FieldError = {
 
 export type Validation =
   | { ok: true; booking: CreateBookingBody } // the title is trimmed
-  | { ok: false; code: 'VALIDATION'; errors: FieldError[] } // 422
+  // 422. `conflict` is set when only the title is wrong and the interval overlaps: the form shows both.
+  | { ok: false; code: 'VALIDATION'; errors: FieldError[]; conflict?: Booking }
   | { ok: false; code: 'CONFLICT'; conflict: Booking } // 409
 
 const isDate = (value: string) =>
@@ -75,9 +76,8 @@ export function validateBooking(
   if (title === undefined) fail('title', 'INPUT')
   else if (title.length < 2 || title.length > 100) fail('title', 'BR-13')
 
-  if (errors.length) return { ok: false, code: 'VALIDATION', errors }
-
   const booking = { roomId, date, start, end, title } as CreateBookingBody
-  const conflict = findConflict(bookings, booking, editId)
+  const conflict = errors.every((e) => e.field === 'title') ? findConflict(bookings, booking, editId) : undefined
+  if (errors.length) return { ok: false, code: 'VALIDATION', errors, ...(conflict && { conflict }) }
   return conflict ? { ok: false, code: 'CONFLICT', conflict } : { ok: true, booking }
 }
