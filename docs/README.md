@@ -1,110 +1,111 @@
-# Бронирование переговорных
+# Meeting room booking
 
-Веб-интерфейс, в котором сотрудник смотрит, создаёт, меняет и удаляет брони переговорных на выбранную дату.
-В нём 2 офиса и 3 комнаты, а вместо сервера работает мок API в браузере (MSW).
+A web interface where an employee can see, create, edit and delete meeting room bookings on a selected date.
+It has 2 offices and 3 rooms, and a mock API in the browser (MSW) replaces the server.
 
-Демо: https://room-booking-gules-chi.vercel.app/
+Demo: https://room-booking-gules-chi.vercel.app/ (the interface is in Russian)
 
-## Как запустить
+## How to run
 
-Нужен Node.js 24, как в CI. Подходит и 22.13 или новее в ветке 22.
+Use Node.js 24, as in CI. Version 22.13 or a later 22.x also works.
 
-| Команда | Что делает |
+| Command | Result |
 |---|---|
-| `npm ci` | Ставит зависимости |
-| `npm run dev` | Запускает dev-сервер, обычно на http://localhost:5173 |
-| `npm test` | Запускает unit-тесты и smoke-тест клиента API |
-| `npm run test:e2e` | Запускает E2E-тест и сам поднимает сервер на порту 5190 |
-| `npm run typecheck` | Проверяет типы |
-| `npm run lint` | Запускает ESLint |
-| `npm run build` | Собирает production-версию в `dist` |
-| `npm run build:demo` | Собирает демо с панелью DEV, эту сборку публикует Vercel |
-| `npm run preview` | Показывает последнюю сборку на http://localhost:4173 |
+| `npm ci` | Installs the dependencies |
+| `npm run dev` | Starts the dev server, usually at http://localhost:5173 |
+| `npm test` | Runs the unit tests and the smoke test of the API client |
+| `npm run test:e2e` | Starts a server on port 5190 and runs the E2E test |
+| `npm run typecheck` | Checks the types |
+| `npm run lint` | Runs ESLint |
+| `npm run build` | Makes the production build in `dist` |
+| `npm run build:demo` | Makes the demo build with the DEV bar. Vercel publishes this build. |
+| `npm run preview` | Shows the last build at http://localhost:4173 |
 
-Локально E2E-тест использует установленный Microsoft Edge. В CI он использует Chromium из Playwright.
+On your computer, the E2E test uses the installed Microsoft Edge. In CI, it uses the Chromium of Playwright.
 
-## Как проверить сложные случаи
+## How to check the interesting cases
 
-Внизу демо есть тёмная полоса DEV. Нажмите на неё, чтобы открыть панель. В ней можно:
+The demo has a dark DEV bar at the bottom. Click it to open the panel. In the panel you can:
 
-- вернуть 409, 500 или «Нет сети» на сохранение или удаление;
-- вернуть 500 или «Нет сети» на следующую загрузку;
-- поставить задержку ответа 3 секунды;
-- задать текущее время офиса (UTC+4);
-- сбросить данные.
+- return a 409, a 500 or a network failure for a save or a delete;
+- return a 500 or a network failure for the next load;
+- set a response delay of 3 seconds;
+- set the current office time (UTC+4);
+- reset the data.
 
-Ответы 500 и «Нет сети» срабатывают один раз.
+The 500 and the network failure occur one time.
 
-**Конфликт 409**
+**409 conflict**
 
-1. В панели выберите «Ответ на сохранение или удаление» → «409, время заняли».
-2. Перейдите на следующий день и нажмите свободное время 12:00.
-3. Введите название и нажмите «Забронировать».
-4. Форма сохранит ввод и покажет ошибку. В расписании появится чужая бронь 12:00–12:30.
-5. Выберите начало 12:30 и отправьте форму ещё раз. Бронь сохранится.
+1. In "Ответ на сохранение или удаление", select "409, время заняли".
+2. Click the arrow for the next day. Then click the free time 12:00 on the scale.
+3. Type a title and click "Забронировать".
+4. The form keeps the input and shows an error. A booking of another user, 12:00–12:30, shows in the schedule.
+5. In "Начало", select 12:30. Click "Забронировать" again. The app saves the booking.
 
-**Черновик**
+**Draft**
 
-1. В том же списке выберите «Нет сети».
-2. Заполните форму и нажмите «Забронировать». Появится ошибка, форма сохранит черновик.
-3. Обновите страницу. Форма откроется с вашими данными и надписью «Черновик восстановлен».
-4. Отправьте форму ещё раз. Бронь сохранится.
+1. In the same list, select "Нет сети".
+2. Fill in the form and click "Забронировать". An error shows, and the app saves a draft.
+3. Reload the page. The form opens with your data and the note "Черновик восстановлен".
+4. Click "Забронировать" again. The app saves the booking.
 
-В обычной сборке (`npm run build`) панели DEV нет, это проверяет CI. Мок API работает в обеих сборках.
-Брони лежат в `localStorage`, поэтому у каждого посетителя свои данные.
+The default build (`npm run build`) has no DEV bar, and CI checks this. The mock API operates in both builds.
+The bookings are in `localStorage`, so each visitor has separate data.
 
-## Что сделано
+## What is done
 
-- Расписание комнаты на день, выбор офиса, комнаты и даты в календаре.
-- Создание, изменение и удаление брони. Удаление требует подтверждения.
-- Правила: рабочие часы, шаг 30 минут, длительность от 30 минут до 2 часов, запрет пересечений и прошедшего времени.
-- Недоступное время в форме отключено. Начавшуюся бронь можно только смотреть.
-- «Сегодня» и «сейчас» считаются по времени офиса, а не браузера.
-- Состояния загрузки, пустого дня и ошибки с кнопкой «Повторить».
-- Понятный текст для каждой ошибки API и для сбоя сети. Форма при этом сохраняет ввод.
-- Черновик формы после сбоя сети.
-- Вёрстка от 375 px и управление с клавиатуры.
-- Unit-тесты правил, smoke-тест API и один E2E-тест конфликта. CI запускает их на каждый PR.
+- A day schedule of one room. The user selects the office, the room and the date (in a calendar).
+- Create, edit and delete. A delete needs a confirmation.
+- Rules: working hours, a 30-minute step, a duration from 30 minutes to 2 hours, no overlaps, no past time.
+- The form disables unavailable times. A booking that started is view-only.
+- "Today" and "now" use the time of the office, not of the browser.
+- Loading, empty and error states. The error state has the button "Повторить".
+- A clear text for each API error and for a network failure. The form keeps the input.
+- A draft of the form after a network failure.
+- Synchronization between tabs: after a change in one tab, the list refreshes in the other tabs. An open form does not change.
+- A layout for widths from 375 px, and keyboard operation.
+- Unit tests of the rules, an API smoke test and one E2E test of the conflict. CI runs them on each PR.
 
-Все требования: [SPEC.md](SPEC.md).
+All requirements: [SPEC.md](docs/SPEC.md).
 
-## Что не сделано и ограничения
+## What is not done, and known limitations
 
-- Нет синхронизации между вкладками (T9). Список в другой вкладке обновится, когда вы вернётесь в неё.
-- Не проверено: Firefox, Safari, настоящий телефон, программа экранного доступа.
-- Нет настоящего сервера, базы данных и авторизации. Они не входят в объём работы.
-- Если сеть пропала после того, как сервер сохранил бронь, повторная отправка может вернуть 409 из-за вашей же брони.
-- Если бронь началась, пока форма открыта, кнопки остаются активными. Сервер отклонит изменение, и форма покажет причину.
-- Длина названия считается в единицах UTF-16: один эмодзи занимает 2 символа или больше.
-- Название из невидимых символов проходит проверку и выглядит пустым.
-- Мок не проверяет формат даты и времени в `localStorage`, если их изменили вручную.
+- Not checked: Firefox, Safari, a real phone, a screen reader.
+- There is no real server, database or authorization. They are out of scope.
+- If the network fails after the server saved a booking, a second submit can get a 409 from the user's own booking.
+- If a booking starts while its form is open, the buttons stay active. The server rejects the change, and the UI shows the reason.
+- The title length counts UTF-16 units: one emoji counts as 2 characters or more.
+- A title of invisible characters is valid and looks empty.
+- The mock does not check the format of dates and times that a person changed by hand in `localStorage`.
 
-Причины: [DECISIONS.md](DECISIONS.md), раздел Known limitation и решения D36, D71, D74, D77.
+Reasons: [DECISIONS.md](docs/DECISIONS.md), section "Known limitation" and decisions D36, D71, D74 and D77.
 
-## Приоритеты
+## Priorities
 
-1. Сначала: правила бронирования с тестами и мок API.
-2. Затем: расписание, форма, конфликты и ошибки, панель DEV.
-3. После этого: черновик, E2E-тест и новые фильтры в шапке.
-4. Дальше: синхронизация вкладок, затем проверка в других браузерах, на телефоне и с программой экранного доступа.
+1. First: the booking rules with tests, and the mock API.
+2. Then: the schedule, the form, conflicts and errors, the DEV bar.
+3. After that: the E2E test, the new header filters, the draft, the synchronization between tabs.
+4. Next: checks in other browsers, on a phone and with a screen reader.
 
-План по задачам: [TASKS.md](TASKS.md).
+Plan by task: [TASKS.md](docs/TASKS.md).
 
-## Как устроен код
+## How the code is organised
 
-- [`src/domain`](../src/domain): правила, время офиса и доступные интервалы. Чистые функции без React и MSW.
-- [`src/api`](../src/api): типы контракта и клиент API. Интерфейс обращается к серверу только через него.
-- [`src/mocks`](../src/mocks): мок-сервер, хранение броней и сценарии ошибок.
-- [`src/components`](../src/components): расписание, форма, календарь и диалог удаления.
-- [`src/dev`](../src/dev): панель DEV.
-- [`e2e`](../e2e): сценарий конфликта в Playwright.
+- [`src/domain`](src/domain): the rules, the office time and the available intervals. Pure functions without React and MSW.
+- [`src/api`](src/api): the contract types and the API client. The UI calls the server only through it.
+- [`src/mocks`](src/mocks): the mock server, the booking storage and the error scenarios.
+- [`src/components`](src/components): the schedule, the form, the calendar and the delete dialog.
+- [`src/dev`](src/dev): the DEV bar.
+- [`e2e`](e2e): the conflict scenario in Playwright.
 
-Правила лежат в одном месте, потому что их применяют и форма, и мок-сервер. Так они не расходятся: форма сразу показывает ошибку, а сервер проверяет те же условия ещё раз.
+The rules are in one place because the form and the mock server both use them. Thus they cannot differ: the form shows an error at once, and the server checks the same rules again.
 
-## Время и процесс
+## Time and process
 
-Лимит был 4 часа: 23.12.2026 с 15:03 до 19:03 (UTC+4).
+The limit was 4 hours: 2026-12-23 from 15:03 to 19:03 (UTC+4).
 
-Работа сделана с Claude Code: оркестратор и субагенты (разработчик, лид, архитектор, два QA, дизайнер).
-Пользователь принимал главные решения и одобрял каждый merge.
-Журнал решений: [DECISIONS.md](DECISIONS.md).
+The work was done with Claude Code: an orchestrator and subagents (developer, lead, architect, two QA, designer).
+The user made the main decisions and approved each merge.
+The QA findings and the design findings went to the user, who selected what to fix.
+Decision log: [DECISIONS.md](docs/DECISIONS.md).
