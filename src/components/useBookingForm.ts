@@ -10,6 +10,7 @@ import { bookingState, officeNow } from '../domain/time'
 import { bookingTitle } from '../domain/title'
 import { TITLE_MAX, validateBooking } from '../domain/validate'
 import { isFullDate, problemOf, span, type Problem } from './bookingText'
+import { hasDraft, removeDraft, writeDraft, type Draft } from './draft'
 
 /** All values of the form are here (in React Hook Form). An empty title is no title. */
 export type Values = { title: string; roomId: string; date: string; start: string; end: string }
@@ -32,13 +33,20 @@ type Options = {
   office: Office
   /** Takes the focus after a save or a delete. */
   heading: RefObject<HTMLElement | null>
-  onSaved: (booking: Booking) => void
+  /** Moves the view to this date and room. */
+  onSaved: (place: Pick<Booking, 'date' | 'roomId'>) => void
+  /** The form opens with it at once. */
+  draft?: Draft
 }
 
-export function useBookingForm({ office, heading, onSaved }: Options) {
+export function useBookingForm({ office, heading, onSaved, draft }: Options) {
   const client = useQueryClient()
   /** Set while the form is open. `original` is the edited booking, `opener` gets the focus back. */
-  const [open, setOpen] = useState<{ original?: Booking; opener?: string }>()
+  const [open, setOpen] = useState<{ original?: Booking; opener?: string; restored?: boolean } | undefined>(
+    draft && { original: draft.original, restored: true },
+  )
+  /** The note of a restored draft. The first submit removes it. */
+  const [note, setNote] = useState(!!draft)
   const [problem, setProblem] = useState<{ code: Problem; at: number }>()
   const [toast, setToast] = useState({ text: '' }) // an object: each toast restarts the timer
   const original = open?.original
@@ -84,8 +92,25 @@ export function useBookingForm({ office, heading, onSaved }: Options) {
     return { values: {}, errors }
   }
 
-  const form = useForm<Values>({ resolver, reValidateMode: 'onSubmit', shouldFocusError: false })
+  const form = useForm<Values>({
+    defaultValues: draft?.values,
+    resolver,
+    reValidateMode: 'onSubmit',
+    shouldFocusError: false,
+  })
   const values = useWatch({ control: form.control }) as Values
+
+  // Each change rewrites the draft, if the first network failure made one.
+  useEffect(
+    () =>
+      form.subscribe({
+        formState: { values: true },
+        callback: ({ values }) => {
+          if (hasDraft()) writeDraft({ officeId: office.id, values, original })
+        },
+      }),
+    [form, office.id, original],
+  )
 
   const save = useMutation({
     mutationFn: ({ title, ...rest }: Values) => {
@@ -98,10 +123,12 @@ export function useBookingForm({ office, heading, onSaved }: Options) {
   const start = (initial: Values, booking?: Booking) => {
     form.reset(initial)
     setProblem(undefined)
+    setNote(false)
     setOpen({ original: booking, opener: (document.activeElement as HTMLElement | null)?.dataset.k })
   }
 
   const leave = (opener?: string) => {
+    removeDraft()
     flushSync(() => setOpen(undefined))
     const target = opener ? document.querySelector<HTMLElement>(`[data-k="${opener}"]`) : null
     ;(target ?? heading.current)?.focus()
@@ -113,10 +140,12 @@ export function useBookingForm({ office, heading, onSaved }: Options) {
       saved = await save.mutateAsync(sent)
     } catch (error) {
       const code = problemOf(error)
+      if (code === 'NETWORK') writeDraft({ officeId: office.id, values: sent, original })
       setProblem({ code, at: Date.now() })
       if (code !== 'INTERNAL' && code !== 'READ_ONLY') void refresh()
       return
     }
+    removeDraft() // at once: a reload during the refresh must not bring back a saved form
     onSaved(saved) // the server has the truth: another user can have moved the booking
     await refresh() // the form stays busy until the list has the saved booking
     const name = bookingTitle(saved)
@@ -130,6 +159,7 @@ export function useBookingForm({ office, heading, onSaved }: Options) {
   /** The old banner goes first: this submit can fail before a request. */
   const submit = async (dateText: string) => {
     setProblem(undefined)
+    setNote(false)
     if (isFullDate(dateText)) return send()
     // `values.date` still has the old date: do not save on it.
     form.setError('date', { message: 'Введите дату полностью, например 24.12.2026.' })
@@ -142,6 +172,7 @@ export function useBookingForm({ office, heading, onSaved }: Options) {
     values,
     form,
     problem,
+    restored: note,
     toast: toast.text,
     submit,
     create(day: Day, from: string) {
@@ -163,7 +194,10 @@ export function useBookingForm({ office, heading, onSaved }: Options) {
       const end = defaultEnd(day, from, values) ?? endOptions(day, from)[0].time
       this.change({ start: from, end })
     },
-    close: () => leave(open?.opener),
+    close() {
+      if (open?.restored) onSaved(values) // the view stays on the date and room of the draft
+      leave(open?.opener)
+    },
     async deleted() {
       await refresh()
       setToast({ text: `Бронь «${bookingTitle(original!)}» удалена` })

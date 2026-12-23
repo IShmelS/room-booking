@@ -9,6 +9,7 @@ import { span, type Problem } from './bookingText'
 import button from './button.module.css'
 import { DateInput } from './DateInput'
 import { DeleteDialog } from './DeleteDialog'
+import { hasDraft } from './draft'
 import fields from './field.module.css'
 import status from './Status.module.css'
 import type { useBookingForm } from './useBookingForm'
@@ -55,6 +56,9 @@ export function BookingForm({ booking, office, day, now, updatedAt }: Props) {
   }, [submitCount])
 
   let banner = problem && problem.code !== 'CONFLICT' ? BANNERS[problem.code] : undefined
+  if (problem?.code === 'NETWORK' && hasDraft()) {
+    banner = [BANNERS.NETWORK[0], 'Черновик сохранён. Проверьте соединение и отправьте ещё раз. Кнопка «Закрыть» удалит черновик.']
+  }
   if (problem?.code === 'CONFLICT') {
     const result = validateBooking(values, office, day.bookings, now, day.editId)
     const other: Booking | undefined = result.ok ? undefined : result.conflict
@@ -119,6 +123,12 @@ export function BookingForm({ booking, office, day, now, updatedAt }: Props) {
           <div id="f-banner" className={status.fail} role="alert" tabIndex={-1}>
             <strong>{banner[0]}</strong>
             {banner[1]}
+          </div>
+        )}
+        {booking.restored && (
+          <div className={status.note} role="status">
+            <strong>Черновик восстановлен</strong>
+            Данные ещё не сохранены. Проверьте их и отправьте. Кнопка «Закрыть» удалит черновик.
           </div>
         )}
         <div className={fields.field}>
